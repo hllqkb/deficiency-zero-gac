@@ -101,7 +101,7 @@
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
 \textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: the authors' contributions and
-own review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
+own review, and the repository's visibility. The Lean claims are
 backed by the continuous-integration run cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
@@ -693,16 +693,20 @@ queries returned no arXiv results. We found the following.
 \item \texttt{crnt-lean} \cite{CRNTLean}, at the commit we use, proves the deficiency zero theorem's
   existence and uniqueness of a complex-balanced equilibrium in each positive class. It also contains a
   global attractor theorem for complex-balanced systems,
-  \lean{CRNT.Network.complexBalanced\_\allowbreak globalAttractor}; the library's axiom audit file records
-  only the three standard axioms for it, and its module documentation attributes the core of the proof to
-  Craciun's construction \cite{Craciun15}. That theorem is stated for every \emph{global mass-action flow
-  on the whole concentration space $\R^d$}: its hypothesis requires a global forward solution from every
-  point of $\R^d$, including non-positive states. It therefore asserts nothing about networks for which no
-  such flow exists, such as Example~\ref{ex:logistic}. Its deficiency-zero corollary
-  \lean{gac\_\allowbreak of\_\allowbreak deficiencyZero\_\allowbreak decide} constructs the flow, but assumes
-  that the network has no critical siphon, which again excludes Example~\ref{ex:logistic}.
-  \TODO{Have this paragraph checked by someone who has read the \texttt{crnt-lean} sources, and consider
-  writing to its author before submission.}
+  \lean{CRNT.Network.complexBalanced\_\allowbreak globalAttractor}
+  (\lean{CRNT/Dynamics/GlobalAttractorTheorem.lean}, line~1624); the library's axiom audit file records
+  only the three standard axioms for it (\lean{test/AxiomAudit.lean}, line~861), and its module
+  documentation attributes the core of the proof to Craciun's construction \cite{Craciun15}. That theorem
+  is stated for every \emph{global mass-action flow on the whole concentration space $\R^d$}: it quantifies
+  over all $\phi, \gamma$ satisfying \lean{IsMassActionFlow}, which requires a global forward solution from
+  every point of $\R^d$, including non-positive states (\lean{CRNT/Dynamics/GlobalPermanence.lean},
+  lines~32--37). It therefore asserts nothing about networks for which no such flow exists, such as
+  Example~\ref{ex:logistic}. Its deficiency-zero corollary
+  \lean{gac\_\allowbreak of\_\allowbreak deficiencyZero\_\allowbreak decide}
+  (\lean{CRNT/Decision/PersistenceCertified.lean}, line~56; axioms recorded at line~222 of the audit file)
+  constructs the flow, but assumes \lean{decide N.HasCriticalSiphon = false}, that is, that the network has
+  no critical siphon, which again excludes Example~\ref{ex:logistic}. All line numbers refer to commit
+  \lean{7386777}.
 \item According to its documentation, the \texttt{atlas-lean} repository \cite{AtlasLean} proves
   existence and uniqueness of the positive equilibrium in each class for weakly reversible
   deficiency-zero networks, and local asymptotic stability relative to the class; the same documentation
@@ -850,7 +854,7 @@ preprint, arXiv:2607.13531, 2026.
 \bibitem{ShahGuo26}
 S.~Shah and C.~Guo, \emph{A machine-checked proof of the Global Attractor Conjecture for complex-balanced
 mass-action systems}, preprint, 2026, \url{https://github.com/sanaykshah/gac-complex-balanced},
-commit \texttt{b86bb99}. \TODO{Replace with the arXiv identifier once it appears.}
+commit \texttt{b86bb99}, accessed 6 December 2026.
 
 \bibitem{SM00}
 D.~Siegel and D.~MacLean, \emph{Global stability of complex balanced mechanisms}, J. Math. Chem.

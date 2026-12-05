@@ -11,10 +11,12 @@
 | 3 | ~~摘要里那句 CI 的话只有第 1 条做完才能留~~ **已满足**：第 1 条有 run 链接，这句可以留 | — | — |
 | 4 | ~~定作者署名和单位~~ **已完成**：Jiangtao Liu（Jiangxi Agricultural University, Nanchang, China）、Pengtao Huang（Xiamen University, Xiamen, China），不放邮箱 | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
 | 5 | 仓库 `hllqkb/deficiency-zero-gac` 改成公开（现在是 PRIVATE），正文引用具体提交或 tag | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
-| 6 | 每位作者通读全文，核对第 6.2 节对 crnt-lean 的描述（最好先写信给 crnt-lean 作者 Mike Arpaia 核实） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
+| 6 | 每位作者通读全文（第 6.2 节对 crnt-lean 的描述已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
 | 7 | 把 `\draftbannertrue` 改成 `\draftbannerfalse` | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
 | 9 | Pengtao Huang 同意署名、读过全文，说明自己做了什么，填进正文 `\TODO{P. Huang's contribution}` | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
+| 10 | 投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号（12-06 按标题和作者都没搜到），有就把参考文献 `ShahGuo26` 换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
+| 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 6.2 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
 
 ## 1. 表单字段（可直接粘贴）
 
@@ -137,7 +139,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 4. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 5. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库现在是私有的。
 6. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 d6de2f8 的 run 47536676505；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
-7. **对 crnt-lean 的描述可能有争议。** 第 6.2 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，建议投稿前请 crnt-lean 作者确认。
+7. **对 crnt-lean 的描述可能有争议。** 第 6.2 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，已在 7386777 上逐条核过、正文写了文件和行号；要不要再写信请作者确认见第 0 节第 11 条。
 8. **许可证一旦选定不能改。**
 
 来源：info.arxiv.org/help/policies/content-types.html，info.arxiv.org/help/moderation/index.html，info.arxiv.org/help/policies/format_requirements.html，blog.arxiv.org/2026/10/01/updated-rate-limit-policy/，info.arxiv.org/help/license/index.html
