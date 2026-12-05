@@ -1,0 +1,103 @@
+# Builds the paper and the arXiv source package, and uploads both as artifacts.
+# The paper is never compiled locally; this workflow is the only place it is built.
+#
+#   paper-pdf      paper/main.pdf
+#   arxiv-source   arxiv-submission.tar.gz = main.tex + anc/ (Lean sources, LICENSE, NOTICE)
+#
+# The job fails on undefined references or citations, and on a PDF that has the draft
+# banner switched off while \TODO markers remain. The remaining \TODO lines are listed in
+# the job summary.
+name: Paper
+
+on:
+  push:
+    paths:
+      - 'paper/**'
+      - 'lean/**'          # the arXiv package bundles the Lean sources as ancillary files
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.github/workflows/paper.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # TeX Live 2025 is the version arXiv currently compiles with (info.arxiv.org/help/00README).
+      - name: Compile paper/main.tex with pdflatex
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: main.tex
+          working_directory: paper
+          texlive_version: 2025
+
+      - name: Check references and list remaining TODOs
+        run: |
+          set -euo pipefail
+          log=paper/main.log
+          if grep -E "LaTeX Warning: (Reference|Citation) .* undefined|There were undefined references" "$log"; then
+            echo "::error::undefined references or citations in paper/main.tex"
+            exit 1
+          fi
+          todos=$( { grep -o 'TODO-COUNT: [0-9]*' "$log" || true; } | tail -1 | awk '{print $2}')
+          pages=$(grep -o 'Output written on main.pdf ([0-9]* pages' "$log" | grep -o '[0-9]* pages' || true)
+          {
+            echo "### Paper"
+            echo "- PDF: ${pages:-unknown}"
+            echo "- \\TODO markers typeset in the PDF: ${todos:-unknown}"
+            echo
+            echo "Lines of paper/main.tex with \\TODO:"
+            echo '```'
+            grep -n '\\TODO{' paper/main.tex | grep -v 'newcommand' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^\\draftbannerfalse' paper/main.tex && [ "${todos:-1}" != "0" ]; then
+            echo "::error::the draft banner is off but $todos TODO markers remain"
+            exit 1
+          fi
+
+      - name: Build the arXiv source package
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/arxiv"
+          mkdir -p "$out/anc"
+          cp paper/main.tex "$out/"
+          # Ancillary files (info.arxiv.org/help/ancillary_files): no TeX files in anc/.
+          git ls-files lean | grep -E '\.lean$|\.json$|\.md$|lean-toolchain$' | while read -r f; do
+            mkdir -p "$out/anc/$(dirname "$f")"
+            cp "$f" "$out/anc/$f"
+          done
+          cp LICENSE NOTICE README.md "$out/anc/"
+          if [ -f docs/SOURCE_MAP.md ]; then cp docs/SOURCE_MAP.md "$out/anc/"; fi
+          tar -C "$out" -czf arxiv-submission.tar.gz main.tex anc
+          {
+            echo "### arXiv source package"
+            echo '```'
+            tar -tzf arxiv-submission.tar.gz | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error
+
+      - name: Upload the arXiv source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: arxiv-source
+          path: arxiv-submission.tar.gz
+          if-no-files-found: error
