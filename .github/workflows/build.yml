@@ -47,7 +47,8 @@ jobs:
 
       - name: No sorry warnings in this package
         run: |
-          if grep -E "^(warning|error): .*DZGAC.*declaration uses 'sorry'" "$RUNNER_TEMP/build.log"; then
+          # Lean has printed this message with both 'sorry' and `sorry` quoting.
+          if grep -E "^(warning|error): .*DZGAC.*declaration uses .sorry." "$RUNNER_TEMP/build.log"; then
             echo "::error::sorry found in DZGAC"; exit 1
           fi
 
