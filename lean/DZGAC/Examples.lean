@@ -33,9 +33,7 @@ theorem cycle_weaklyReversible : WeaklyReversible GAC.Sanity.cycle := by
   rintro ⟨e, he⟩
   have he' : e = (GAC.Sanity.cA, GAC.Sanity.cB) ∨ e = (GAC.Sanity.cB, GAC.Sanity.cC) ∨
       e = (GAC.Sanity.cC, GAC.Sanity.cA) := by
-    first
-      | simpa only [GAC.Sanity.cycle, Finset.mem_insert, Finset.mem_singleton] using he
-      | simpa [GAC.Sanity.cycle] using he
+    simpa only [GAC.Sanity.cycle, Finset.mem_insert, Finset.mem_singleton] using he
   rcases he' with rfl | rfl | rfl
   · exact Relation.TransGen.head hBC (Relation.TransGen.single hCA)
   · exact Relation.TransGen.head hCA (Relation.TransGen.single hAB)
@@ -51,43 +49,19 @@ def cycleMinorSpecies : Fin 2 → Fin 3 := ![0, 1]
 
 /-- The cycle has three complexes. -/
 theorem cycle_numComplexes : (toCRNT GAC.Sanity.cycle).numComplexes = 3 := by
-  first
-    | decide
-    | decide +kernel
-    | rfl
+  decide
 
 /-- The cycle has deficiency zero (crnt-lean's definition). -/
 theorem cycle_deficiencyZero : (toCRNT GAC.Sanity.cycle).DeficiencyZero := by
   refine CRNT.Network.deficiencyZero_of_minor _ cycleMinorReactions cycleMinorSpecies ?_ ?_
-  · -- the minor is `[[-1, 0], [1, -1]]`, with determinant `1`; entry `(i, j)` is
-    -- `target (σ i) - source (σ i)` of reaction `j`
-    have t00 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).target
-        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
-    have s00 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).source
-        (cycleMinorSpecies 0) = 1 := by first | rfl | decide
-    have t10 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).target
-        (cycleMinorSpecies 1) = 1 := by first | rfl | decide
-    have s10 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).source
-        (cycleMinorSpecies 1) = 0 := by first | rfl | decide
-    have t01 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).target
-        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
-    have s01 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).source
-        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
-    have t11 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).target
-        (cycleMinorSpecies 1) = 0 := by first | rfl | decide
-    have s11 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).source
-        (cycleMinorSpecies 1) = 1 := by first | rfl | decide
+  · -- the minor is `[[-1, 0], [1, -1]]`, with determinant `1`
     rw [Matrix.det_fin_two]
-    first
-      | (simp only [Matrix.of_apply, t00, s00, t10, s10, t01, s01, t11, s11, Nat.cast_zero,
-          Nat.cast_one]; norm_num; done)
-      | (norm_num [t00, s00, t10, s10, t01, s01, t11, s11]; done)
-      | (simp [cycleMinorReactions, cycleMinorSpecies, toCRNT, GAC.Sanity.cA, GAC.Sanity.cB,
-          GAC.Sanity.cC]; done)
+    simp [cycleMinorReactions, cycleMinorSpecies, toCRNT, GAC.Sanity.cA, GAC.Sanity.cB,
+      GAC.Sanity.cC]
   · -- `n = 3 ≤ 2 + ℓ`, since there is at least one linkage class
     have hl : 0 < (toCRNT GAC.Sanity.cycle).numLinkageClasses := by
       unfold CRNT.Network.numLinkageClasses
-      haveI : Nonempty (Quotient (toCRNT GAC.Sanity.cycle).linkedSetoid) :=
+      have : Nonempty (Quotient (toCRNT GAC.Sanity.cycle).linkedSetoid) :=
         ⟨Quotient.mk _
           ⟨_, (toCRNT GAC.Sanity.cycle).source_mem_complexes (cycleMinorReactions 0)⟩⟩
       exact Nat.card_pos
