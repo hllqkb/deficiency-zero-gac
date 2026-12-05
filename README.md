@@ -78,6 +78,7 @@ deficiency `3 - 1 - 2 = 0` by a nonsingular `2 × 2` stoichiometric minor
 | `lean/DZGAC/Bridge.lean` | translation `toCRNT` and the transfer lemmas |
 | `lean/DZGAC/Main.lean` | `DZGAC.deficiency_zero_global_stability` |
 | `lean/DZGAC/Examples.lean` | the cycle with arbitrary rates |
+| `lean/DZGAC/Stability.lean` | Lyapunov stability and class-relative asymptotic stability of complex-balanced equilibria |
 | `lean/DZGAC/Imports.lean` | joint import check of the two dependencies |
 | `lean/Audit.lean` | `#print axioms` lines checked by CI |
 
