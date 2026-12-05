@@ -6,3 +6,6 @@ declaration that the paper calls verified. -/
 
 #print axioms GAC.global_attractor_conjecture_complex_balanced
 #print axioms CRNT.Network.deficiencyZeroTheorem
+#print axioms DZGAC.deficiency_zero_global_stability
+#print axioms DZGAC.Examples.cycle_global_stability
+#print axioms DZGAC.Examples.cycle_deficiencyZero
