@@ -36,10 +36,9 @@
 \newcommand{\TODO}[1]{\stepcounter{todocount}\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 \AtEndDocument{\typeout{TODO-COUNT: \arabic{todocount}}}
 
-% Author block placeholders: the authors have not been decided yet.
-\newcommand{\AUTHORNAME}{\TODO{author name(s)}}
-\newcommand{\AFFILIATION}{\TODO{affiliation, or ``Independent researcher''}}
-\newcommand{\AUTHOREMAIL}{\TODO{contact e-mail}}
+% Author block (decided by the author on 5 December 2026: one author, no e-mail).
+\newcommand{\AUTHORNAME}{Jiangtao Liu}
+\newcommand{\AFFILIATION}{Jiangxi Agricultural University, Nanchang, China}
 
 % ---------------------------------------------------------------------------
 % Notation
@@ -87,11 +86,12 @@
 
 \hypersetup{
   pdftitle={Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof},
+  pdfauthor={Jiangtao Liu},
   pdfkeywords={deficiency zero theorem, global attractor conjecture, mass-action kinetics, complex balance, Lean, formal verification}
 }
 
 \title{Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof}
-\author{\AUTHORNAME\\ \AFFILIATION\\ \AUTHOREMAIL}
+\author{\AUTHORNAME\\ \AFFILIATION}
 \date{December 2026}
 
 \begin{document}
@@ -101,8 +101,8 @@
 \ifdraftbanner
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
-\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: authorship, the
-authors' own review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
+\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: the author's own
+review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
 backed by the continuous-integration run cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
@@ -750,7 +750,7 @@ searches of Section~\ref{sec:prior} and the examples.
 \TODO{Author: confirm that no other model or tool was used, and describe your own contributions
 truthfully, for instance choosing the target, reviewing the definitions in the statement, checking the
 examples by hand, and reading every sentence.}
-No AI system is an author of this paper. The author(s) take full responsibility for its content.
+No AI system is an author of this paper. The author takes full responsibility for its content.
 
 % ===========================================================================
 \begin{thebibliography}{99}
