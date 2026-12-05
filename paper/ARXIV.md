@@ -7,10 +7,10 @@
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
 | 1 | ~~Lean 主定理合进 main，`build.yml` 在 main 上通过~~ **已完成**：d6de2f8，run 47536676505（12-05 15:36 UTC），9 条 `#print axioms` 都只有 `[propext, Classical.choice, Quot.sound]` | Lean 会话 | https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47536676505 |
-| 2 | 把正文剩下的 `\TODO{}` 填掉（Lean 相关的已填完，剩作者贡献、人工核对定义、核对 crnt-lean 一段、仓库公开、Shah–Guo 的 arXiv 号） | 作者 | `paper.yml` 的 job summary 显示 TODO 为 0 |
+| 2 | 把正文剩下的 `\TODO{}` 填掉（Lean 相关的已填完，剩两位作者的贡献、人工核对定义） | 作者 | `paper.yml` 的 job summary 显示 TODO 为 0 |
 | 3 | ~~摘要里那句 CI 的话只有第 1 条做完才能留~~ **已满足**：第 1 条有 run 链接，这句可以留 | — | — |
 | 4 | ~~定作者署名和单位~~ **已完成**：Jiangtao Liu（Jiangxi Agricultural University, Nanchang, China）、Pengtao Huang（Xiamen University, Xiamen, China），不放邮箱 | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
-| 5 | 仓库 `hllqkb/deficiency-zero-gac` 改成公开（现在是 PRIVATE），正文引用具体提交或 tag | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
+| 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 d6de2f8 | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文（第 6.2 节对 crnt-lean 的描述已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
 | 7 | 把 `\draftbannertrue` 改成 `\draftbannerfalse` | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
@@ -137,7 +137,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 2. **内容类型页把「本科生或高中生研究」（Undergraduate or high school research）和「很短的文章」（Very short work）列在「通常不收」里。** 同页还写：本科或硕士阶段的研究者投稿前应先咨询导师。本文数学部分是经典推论，正文约十几页，属于这两条都可能被套上的情况；新意只在形式化和接桥。被拒的话会被退回或转类，不影响以后投稿。
 3. **AI 使用。** arXiv 要求在文中说明用了生成式 AI（本文致谢一节已写，作者要核实并补全）；AI 不能署名；每个署名作者对全部内容负责，包括 AI 写错的。2026-05 TechCrunch 报道 arXiv 会对「让 AI 做全部工作」的作者禁投一年，但 arXiv 官方的 moderation、code of conduct 页面上没找到原文，以官方页面为准。
 4. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
-5. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库现在是私有的。
+5. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库 12-06 已公开，这条已满足。
 6. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 d6de2f8 的 run 47536676505；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
 7. **对 crnt-lean 的描述可能有争议。** 第 6.2 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，已在 7386777 上逐条核过、正文写了文件和行号；要不要再写信请作者确认见第 0 节第 11 条。
 8. **许可证一旦选定不能改。**
