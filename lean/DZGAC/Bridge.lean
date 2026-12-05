@@ -55,15 +55,20 @@ def toRates (N : ReactionNetwork d) (κ : Reaction N → ℝ) (hκ : ∀ e, 0 < 
 
 /-! ### Reaction graph and weak reversibility -/
 
+/-- `Relation.ReflTransGen` is monotone in the relation. -/
+theorem reflTransGen_of_imp {α : Type} {r p : α → α → Prop} (h : ∀ a b, r a b → p a b)
+    {a b : α} (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
+  induction hab with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
+
 /-- One step in the reaction graph is the same relation on both sides. -/
 theorem directlyReacts_toCRNT_iff {N : ReactionNetwork d} {y z : Fin d → ℕ} :
     (toCRNT N).DirectlyReacts y z ↔ HasReaction N y z := by
   constructor
   · rintro ⟨e, hs, ht⟩
     subst hs ht
-    first
-      | exact Subtype.property e
-      | simpa [HasReaction, toCRNT] using Subtype.property e
+    exact Subtype.property e
   · intro h
     exact ⟨⟨(y, z), h⟩, rfl, rfl⟩
 
@@ -73,7 +78,8 @@ theorem weaklyReversible_toCRNT {N : ReactionNetwork d} (h : WeaklyReversible N)
     (toCRNT N).WeaklyReversible := by
   rintro (e : Reaction N)
   have h1 : Relation.ReflTransGen (HasReaction N) e.val.2 e.val.1 := (h e).to_reflTransGen
-  exact Relation.ReflTransGen.mono (fun _ _ hyz => directlyReacts_toCRNT_iff.mpr hyz) h1
+  exact reflTransGen_of_imp (r := HasReaction N) (p := (toCRNT N).DirectlyReacts)
+    (fun _ _ hyz => directlyReacts_toCRNT_iff.mpr hyz) h1
 
 /-- crnt-lean's weak reversibility gives OpenAI's. A return path of length zero would force a
 reaction with equal source and target, which `ReactionNetwork` excludes. -/
@@ -82,7 +88,8 @@ theorem weaklyReversible_of_toCRNT {N : ReactionNetwork d} (h : (toCRNT N).Weakl
   intro e
   have h0 : Relation.ReflTransGen ((toCRNT N).DirectlyReacts) e.val.2 e.val.1 := h e
   have h1 : Relation.ReflTransGen (HasReaction N) e.val.2 e.val.1 :=
-    Relation.ReflTransGen.mono (fun _ _ hyz => directlyReacts_toCRNT_iff.mp hyz) h0
+    reflTransGen_of_imp (r := (toCRNT N).DirectlyReacts) (p := HasReaction N)
+      (fun _ _ hyz => directlyReacts_toCRNT_iff.mp hyz) h0
   rcases Relation.reflTransGen_iff_eq_or_transGen.mp h1 with heq | ht
   · exact absurd heq (N.source_ne_target e.val e.property)
   · exact ht
@@ -109,21 +116,13 @@ theorem massActionVectorField_toCRNT (N : ReactionNetwork d) (κ : Reaction N �
     (hκ : ∀ e, 0 < κ e) (x : Fin d → ℝ) :
     (toCRNT N).massActionVectorField (toRates N κ hκ) x = massAction N κ x := by
   funext i
-  first
-    | rfl
-    | (simp only [CRNT.Network.massActionVectorField, CRNT.Network.massActionRate,
-        CRNT.Network.reactionVector, CRNT.Reaction.vector, CRNT.Complex.massActionMonomial,
-        massAction, monomial, toRates, toCRNT]; done)
+  rfl
 
 /-- The stoichiometric subspaces agree, so the `s` in crnt-lean's deficiency `n - ℓ - s` is the
 dimension of Shah–Guo's `GAC.stoichSubspace N`. -/
 theorem stoichSubspace_toCRNT (N : ReactionNetwork d) :
-    (toCRNT N).stoichSubspace = GAC.stoichSubspace N := by
-  first
-    | rfl
-    | (simp only [CRNT.Network.stoichSubspace, CRNT.Network.reactionVectors,
-        CRNT.Network.reactionVector, CRNT.Reaction.vector, GAC.stoichSubspace,
-        GAC.reactionVector, toCRNT]; done)
+    (toCRNT N).stoichSubspace = GAC.stoichSubspace N :=
+  rfl
 
 /-! ### Complex balance -/
 
@@ -139,19 +138,11 @@ theorem isComplexBalanced_of_toCRNT {N : ReactionNetwork d} {κ : Reaction N →
   have hout : ∑ e ∈ Finset.univ.filter (fun e : Reaction N => e.val.1 = η),
       κ e * monomial x e.val.1 = (toCRNT N).outflow (toRates N κ hκ) x η := by
     rw [Finset.sum_filter]
-    first
-      | done
-      | rfl
-      | (simp only [CRNT.Network.outflow, CRNT.Network.massActionRate,
-          CRNT.Complex.massActionMonomial, monomial, toRates, toCRNT]; done)
+    rfl
   have hin : ∑ e ∈ Finset.univ.filter (fun e : Reaction N => e.val.2 = η),
       κ e * monomial x e.val.1 = (toCRNT N).inflow (toRates N κ hκ) x η := by
     rw [Finset.sum_filter]
-    first
-      | done
-      | rfl
-      | (simp only [CRNT.Network.inflow, CRNT.Network.massActionRate,
-          CRNT.Complex.massActionMonomial, monomial, toRates, toCRNT]; done)
+    rfl
   refine hout.trans (Eq.trans ?_ hin.symm)
   by_cases hη : η ∈ (toCRNT N).complexes
   · exact (hcb η hη).symm
