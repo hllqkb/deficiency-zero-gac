@@ -1,0 +1,14 @@
+deficiency-zero-gac
+
+This project depends on, but does not vendor:
+
+- sanaykshah/gac-complex-balanced, commit b86bb99f347f8acd51f13a607a3beeee2dc3a667,
+  Apache License 2.0. It contains code adapted from BitMiracle-AI/detailed-balance-gac
+  and from openai/math (commit 1581d4cbdd69a0faf34b2089614fe2a814316a6a), both
+  Apache License 2.0.
+- marpaia/crnt-lean, commit 7386777488a41efd92e6abc2bccf889fb611660e, MIT License.
+- Mathlib, commit d13f23b723b8a846827a245b89c10fc7d3f11612, Apache License 2.0.
+
+Files in this repository that are adapted from any of the above are listed, with the
+upstream file and commit, in docs/SOURCE_MAP.md, and start with a notice naming their
+upstream file.

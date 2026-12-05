@@ -1,0 +1,64 @@
+# Adapted from sanaykshah/gac-complex-balanced .github/workflows/build.yml (Apache-2.0).
+# Changes: dependency cache for lean/.lake, axiom checks for the upstream theorems used here.
+name: Build and axiom check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - name: Clean checkout
+        uses: actions/checkout@v4
+
+      - name: Install elan (toolchain comes from lean/lean-toolchain, Lean 4.34.1)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore dependency build cache
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean/lakefile.lean', 'lean/lean-toolchain') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean/lakefile.lean', 'lean/lean-toolchain') }}-
+
+      - name: Fetch Mathlib build cache
+        run: lake exe cache get
+
+      - name: Show resolved dependencies
+        run: |
+          cat lake-manifest.json | grep -E '"(name|rev)"' || true
+
+      - name: Build
+        run: lake build 2>&1 | tee "$RUNNER_TEMP/build.log"; exit ${PIPESTATUS[0]}
+
+      - name: No sorry warnings in this package
+        run: |
+          if grep -E "^(warning|error): .*DZGAC.*declaration uses 'sorry'" "$RUNNER_TEMP/build.log"; then
+            echo "::error::sorry found in DZGAC"; exit 1
+          fi
+
+      - name: Print axioms
+        run: |
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'LEAN'
+          import DZGAC
+          #print axioms GAC.global_attractor_conjecture_complex_balanced
+          #print axioms CRNT.Network.deficiencyZeroTheorem
+          LEAN
+          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee "$RUNNER_TEMP/axioms.txt"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/axioms.txt" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if grep "depends on axioms" "$RUNNER_TEMP/axioms.txt" | grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]$"; then
+            echo "::error::unexpected axioms"; exit 1
+          fi
+          test "$(grep -c "depends on axioms" "$RUNNER_TEMP/axioms.txt")" -eq 2
