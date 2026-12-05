@@ -6,6 +6,10 @@ on:
   push:
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,18 +51,16 @@ jobs:
             echo "::error::sorry found in DZGAC"; exit 1
           fi
 
-      - name: Print axioms
+      - name: Print axioms (every `#print axioms` line in lean/Audit.lean)
         run: |
-          cat > "$RUNNER_TEMP/Axioms.lean" <<'LEAN'
-          import DZGAC
-          #print axioms GAC.global_attractor_conjecture_complex_balanced
-          #print axioms CRNT.Network.deficiencyZeroTheorem
-          LEAN
-          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee "$RUNNER_TEMP/axioms.txt"
+          lake env lean Audit.lean | tee "$RUNNER_TEMP/axioms.txt"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/axioms.txt" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          expected=$(grep -c '^#print axioms' Audit.lean)
+          got=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" "$RUNNER_TEMP/axioms.txt" || true)
+          echo "expected $expected declarations with standard axioms, got $got"
           if grep "depends on axioms" "$RUNNER_TEMP/axioms.txt" | grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]$"; then
             echo "::error::unexpected axioms"; exit 1
           fi
-          test "$(grep -c "depends on axioms" "$RUNNER_TEMP/axioms.txt")" -eq 2
+          test "$got" -eq "$expected" || { echo "::error::axiom line count mismatch"; exit 1; }
