@@ -48,10 +48,7 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Rpos}{\mathbb{R}^{d}_{>0}}
 \newcommand{\C}{\mathcal{C}}
-\newcommand{\cR}{\mathcal{R}}
 \newcommand{\lean}[1]{\texttt{#1}}
-\newcommand{\Nflat}{N^{\flat}}
-\newcommand{\kflat}{\kappa^{\flat}}
 
 % Unicode in Lean listings (pdflatex).
 \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
@@ -123,8 +120,9 @@ complex balance. The crnt-lean library proves the existence part of the deficien
 development of Shah and Guo, built on formalizations by BitMiracle AI Lab and OpenAI, proves global
 convergence for complex-balanced systems. Our contribution is the bridge between the two libraries and
 the resulting single theorem, whose only hypotheses are weak reversibility, deficiency zero and
-positivity of the rates. The bridge merges parallel reactions, removes trivial ones, and shows that the
-two libraries' vector fields, stoichiometric subspaces and complex-balance conditions agree.
+positivity of the rates. The bridge views each network of the Shah--Guo development as a crnt-lean
+network with the same reactions, and shows that the two libraries' notions of weak reversibility,
+mass-action vector field, stoichiometric subspace and complex balance agree under this identification.
 \TODO{After the Lean CI run on main passes: one sentence stating that the main theorem builds from a
 clean checkout in continuous integration and depends only on Lean's three standard axioms.}
 To our knowledge no earlier formal development proves, for all weakly reversible deficiency-zero
@@ -200,8 +198,8 @@ theorem precisely, in the conventions of the Lean statement.
 \item A Lean theorem stating Theorem~\ref{thm:main}, with the hypotheses above and nothing else
   (Section~\ref{sec:formal}).
 \item A bridge between \texttt{crnt-lean} and the Shah--Guo development: a translation of networks and
-  rate constants, and proofs that the two libraries' mass-action vector fields, stoichiometric subspaces
-  and complex-balance conditions agree under it (Section~\ref{sec:bridge}). The bridge is not specific
+  rate constants, and proofs that the two libraries' notions of weak reversibility, mass-action vector
+  field, stoichiometric subspace and complex balance agree under it (Section~\ref{sec:bridge}). The bridge is not specific
   to deficiency zero: any result of \texttt{crnt-lean} that produces a complex-balanced state can be
   passed to the global attractor theorem the same way.
 \item Worked examples, including a weakly reversible deficiency-zero network about which the global
@@ -230,43 +228,42 @@ and limitations.
 
 \subsection{Networks}
 
-We follow the conventions of \texttt{crnt-lean} \cite{CRNTLean}, which allow parallel and trivial
-reactions.
+We use the model of OpenAI's formalization, which the BitMiracle and Shah--Guo developments inherit
+\cite{OpenAIPersistence,BitMiracle26,ShahGuo26}.
 
 \begin{definition}\label{def:network}
-A \emph{reaction network} $N$ on $d$ species is a finite index set $\cR$ together with a source complex
-$y_r \in \N^d$ and a target complex $y'_r \in \N^d$ for each $r \in \cR$. Two reactions may have the
-same source and target (\emph{parallel} reactions), and a reaction may have $y_r = y'_r$
-(a \emph{trivial} reaction).
+A \emph{reaction network} $N$ on $d$ species is a finite set $E \subseteq \N^d \times \N^d$ of
+\emph{reactions} $e = (y_e, y'_e)$, written $y_e \to y'_e$, with $y_e \neq y'_e$ for every $e \in E$.
 \begin{enumerate}[label=(\alph*)]
-\item The set of \emph{complexes} is $\C = \{y_r : r \in \cR\} \cup \{y'_r : r \in \cR\}$, with
-  $n = |\C|$.
+\item The \emph{complexes} of $N$ are the sources and targets of its reactions,
+  $\C = \{y_e : e \in E\} \cup \{y'_e : e \in E\}$, and $n = |\C|$.
 \item The \emph{linkage classes} are the connected components of the undirected graph on $\C$ with an
-  edge between $y_r$ and $y'_r$ for each $r$; there are $\ell$ of them.
-\item The \emph{stoichiometric subspace} is $S = \operatorname{span}_\R\{y'_r - y_r : r \in \cR\}
+  edge between $y_e$ and $y'_e$ for each $e \in E$; there are $\ell$ of them.
+\item The \emph{stoichiometric subspace} is $S = \operatorname{span}_\R\{y'_e - y_e : e \in E\}
   \subseteq \R^d$, with $s = \dim S$.
 \item The \emph{deficiency} is $\delta = n - \ell - s$.
-\item $N$ is \emph{weakly reversible} if for every $r \in \cR$ there is a directed path, possibly of
-  length zero, from $y'_r$ back to $y_r$ along reactions of $N$.
+\item $N$ is \emph{weakly reversible} if for every $e \in E$ there is a directed path of reactions of
+  $N$ from $y'_e$ back to $y_e$.
 \end{enumerate}
 \end{definition}
 
-\begin{definition}\label{def:kinetics}
-Let $\kappa \in \R^{\cR}$ with $\kappa_r > 0$ for all $r$. The \emph{mass-action vector field} is
-\[
-  f_\kappa(x) = \sum_{r \in \cR} \kappa_r\, x^{y_r}\,(y'_r - y_r), \qquad x \in \R^d .
-\]
-The system is \emph{complex balanced at} $c \in \Rpos$ if for every complex $\eta \in \C$
-\begin{equation}\label{eq:cb}
-  \sum_{r :\, y'_r = \eta} \kappa_r\, c^{y_r} \;=\; \sum_{r :\, y_r = \eta} \kappa_r\, c^{y_r},
-\end{equation}
-that is, at $c$ the total flux into each complex equals the total flux out of it.
-\end{definition}
+The Lean structure for a network also carries a finite set of complexes that contains every source and
+target. A listed complex that occurs in no reaction would add one complex and one linkage class and
+leave $\delta$ unchanged; the Lean statement computes $\delta$ from the complexes that occur in
+reactions, as in Definition~\ref{def:network}(a).
 
-Trivial reactions contribute nothing to $f_\kappa$, and they contribute the same term to both sides of
-\eqref{eq:cb}. Parallel reactions contribute to $f_\kappa$ and to \eqref{eq:cb} exactly as one reaction
-whose rate constant is their sum. These two observations are the content of the bridge in
-Section~\ref{sec:bridge}.
+\begin{definition}\label{def:kinetics}
+Let $\kappa \in \R^{E}$ with $\kappa_e > 0$ for all $e$. The \emph{mass-action vector field} is
+\[
+  f_\kappa(x) = \sum_{e \in E} \kappa_e\, x^{y_e}\,(y'_e - y_e), \qquad x \in \R^d .
+\]
+The system is \emph{complex balanced at} $c \in \Rpos$ if for every $\eta \in \N^d$
+\begin{equation}\label{eq:cb}
+  \sum_{e :\, y'_e = \eta} \kappa_e\, c^{y_e} \;=\; \sum_{e :\, y_e = \eta} \kappa_e\, c^{y_e},
+\end{equation}
+that is, at $c$ the total flux into each complex equals the total flux out of it. For
+$\eta \notin \C$ both sides are empty sums.
+\end{definition}
 
 \begin{definition}\label{def:solution}
 Let $x_0 \in \R^d$. A \emph{global forward solution} starting at $x_0$ is a map $x : \R \to \R^d$ with
@@ -279,11 +276,22 @@ The derivative at $t = 0$ is two-sided, so $x$ is also defined to the left of $0
 polynomial, any classical forward solution extends a short time backwards, so this does not restrict
 the result.
 
+\begin{remark}[Parallel and trivial reactions]\label{rem:parallel}
+Some authors, and \texttt{crnt-lean}, also allow several reactions with the same source and target, and
+\emph{trivial} reactions $y \to y$. Such a network has the same vector field, stoichiometric subspace
+and complex-balance equations as the network of Definition~\ref{def:network} obtained by merging
+parallel reactions (adding their rate constants) and deleting trivial ones. Merging changes none of the
+quantities in Definition~\ref{def:network}. Deleting a trivial reaction $y \to y$ either leaves $\C$ and
+the linkage classes unchanged or removes a complex that forms a linkage class by itself, so $\delta$ and
+weak reversibility are unchanged. Theorem~\ref{thm:main} therefore holds for such networks too. This
+reduction is not part of the Lean development.
+\end{remark}
+
 \subsection{The main theorem}
 
 \begin{theorem}[Theorem~\ref{thm:main}, precise form]\label{thm:main-precise}
 Let $N$ be a reaction network on $d$ species that is weakly reversible and has deficiency zero, and let
-$\kappa_r > 0$ for all $r \in \cR$. For every $x_0 \in \Rpos$ there is $\bar x \in \R^d$ such that
+$\kappa_e > 0$ for all $e \in E$. For every $x_0 \in \Rpos$ there is $\bar x \in \R^d$ such that
 \begin{enumerate}[label=(\alph*)]
 \item $\bar x \in \Rpos$, $f_\kappa(\bar x) = 0$ and $\bar x - x_0 \in S$;
 \item every $z \in \Rpos$ with $f_\kappa(z) = 0$ and $z - x_0 \in S$ equals $\bar x$;
@@ -296,11 +304,10 @@ $\kappa_r > 0$ for all $r \in \cR$. For every $x_0 \in \Rpos$ there is $\bar x \
 (1) Uniqueness in (b) is among all positive equilibria in the class, not only the complex-balanced
 ones. (2) Existence of a solution is a separate conclusion (c), so (d) cannot hold vacuously.
 (3) The conclusion (d) quantifies over all global forward solutions, so it does not rely on uniqueness
-of solutions. (4) The conclusions have the same shape as the Shah--Guo theorem (Theorem~\ref{thm:shahguo})
-and the BitMiracle theorem; only the hypotheses differ.
-\TODO{Align with the merged Lean statement: species indexed by \lean{Fin d} or by an arbitrary finite
-type; whether the conclusion is stated with the vector field of \texttt{crnt-lean} or of the Shah--Guo
-development; whether Lyapunov stability within the class is included.}
+of solutions. (4) The conclusions are those of the Shah--Guo theorem (Theorem~\ref{thm:shahguo}); only
+the hypotheses differ, from ``complex balanced at some positive state'' to ``weakly reversible and of
+deficiency zero''. (5) Theorem~\ref{thm:main-precise} does not assert Lyapunov stability of $\bar x$
+within its class.
 \end{remark}
 
 The Lean statement is reproduced in Section~\ref{sec:formal-statement}.
@@ -309,16 +316,17 @@ The Lean statement is reproduced in Section~\ref{sec:formal-statement}.
 \section{Proof}\label{sec:proof}
 % ===========================================================================
 
-The proof has three steps: deficiency zero gives a complex-balanced state
-(Section~\ref{sec:step-cb}); the complex-balanced global attractor theorem gives the conclusions for a
-network in the Shah--Guo format (Section~\ref{sec:step-gac}); and the bridge transfers the hypotheses
-and conclusions between the two formats (Section~\ref{sec:bridge}).
+The proof has three steps: deficiency zero gives a complex-balanced state, a result proved in
+\texttt{crnt-lean} for its own notion of network (Section~\ref{sec:step-cb}); the complex-balanced
+global attractor theorem gives the conclusions (Section~\ref{sec:step-gac}); and a translation between
+the two notions of network carries the hypotheses of the first step and its output to the second
+(Section~\ref{sec:bridge}).
 
 \subsection{Step 1: deficiency zero gives complex balance}\label{sec:step-cb}
 
 \begin{theorem}[Horn \cite{Horn72}, Feinberg \cite{Feinberg72}]\label{thm:dz-cb}
-If $N$ is weakly reversible and has deficiency zero, then for every choice of positive rate constants
-$\kappa$ there is $c \in \Rpos$ at which the system is complex balanced.
+If a network is weakly reversible and has deficiency zero, then for every choice of positive rate
+constants $\kappa$ there is $c \in \Rpos$ at which the system is complex balanced.
 \end{theorem}
 
 \begin{proof}[Sketch, following \texttt{crnt-lean}]
@@ -326,7 +334,7 @@ Let $A_\kappa$ be the Laplacian of the reaction graph on $\C$ weighted by $\kapp
 makes every linkage class strongly connected, and then $\ker A_\kappa$ contains a vector $b$ with
 $b_\eta > 0$ for every $\eta \in \C$. A state $c = \exp(p)$ is complex balanced if and only if
 $(c^\eta)_{\eta}$ is a positive multiple of $b$ on each linkage class, which amounts to the linear
-system $\langle y'_r - y_r, p\rangle = \log b_{y'_r} - \log b_{y_r}$ for all $r$. The right-hand side
+system $\langle y'_e - y_e, p\rangle = \log b_{y'_e} - \log b_{y_e}$ for all $e$. The right-hand side
 lies in the row space of the incidence matrix; the left-hand side ranges over the row space of the
 stoichiometric matrix, which is contained in it. The dimensions of these row spaces are $n - \ell$ and
 $s$, so $\delta = 0$ makes them equal and the system solvable.
@@ -338,28 +346,21 @@ theorem exists_isComplexBalanced (N : Network S) (hwr : N.WeaklyReversible)
     (hδ : N.DeficiencyZero) (κ : RateConstants N) :
     ∃ x : Concentration S, x.Positive ∧ N.IsComplexBalanced κ x
 \end{Verbatim}
-in the namespace \lean{CRNT.Network}, file \lean{CRNT/Theorems/DeficiencyZero/Existence.lean}. Here
-\lean{N.WeaklyReversible} is Definition~\ref{def:network}(e) with paths given by the
-reflexive--transitive closure of the reaction relation, \lean{N.DeficiencyZero} is
-$\delta = 0$ computed in $\mathbb{Z}$, and \lean{N.IsComplexBalanced} is \eqref{eq:cb} quantified over
-the complexes of $N$.
+in the namespace \lean{CRNT.Network}, file \lean{CRNT/Theorems/DeficiencyZero/Existence.lean}. A
+\texttt{crnt-lean} network \lean{N : Network S} on a finite species type \lean{S} is a finite index type
+of reactions with a source and a target complex for each index; parallel and trivial reactions are
+allowed. \lean{N.WeaklyReversible} asks for a path, possibly of length zero, from the target of each
+reaction back to its source, \lean{N.DeficiencyZero} is $n - \ell - s = 0$ computed in $\mathbb{Z}$ with
+$n$ counting the sources and targets of reactions, \lean{RateConstants N} bundles the rate constants with
+their positivity, and \lean{N.IsComplexBalanced} is \eqref{eq:cb} required for the complexes of
+\lean{N} only.
 
 \subsection{Step 2: the complex-balanced global attractor theorem}\label{sec:step-gac}
 
-The Shah--Guo development uses networks without parallel or trivial reactions.
-
-\begin{definition}\label{def:simple-network}
-A \emph{simple network} $M$ on $d$ species is a finite set $E \subseteq \N^d \times \N^d$ of pairs
-$(y, y')$ with $y \neq y'$, together with a finite set of complexes containing every source and target.
-Rate constants are a map $\kappa : E \to \R$; the vector field $f^M_\kappa$ and the stoichiometric
-subspace $S^M$ are as in Definition~\ref{def:kinetics} with $\cR = E$. The system is complex balanced
-at $c \in \Rpos$ if \eqref{eq:cb} holds for every $\eta \in \N^d$.
-\end{definition}
-
 \begin{theorem}[Shah--Guo \cite{ShahGuo26}]\label{thm:shahguo}
-Let $M$ be a simple network, let $\kappa_e > 0$ for all $e \in E$, and suppose the system is complex
+Let $N$ be a reaction network, let $\kappa_e > 0$ for all $e \in E$, and suppose the system is complex
 balanced at some $c \in \Rpos$. Then for every $x_0 \in \Rpos$ the conclusions (a)--(d) of
-Theorem~\ref{thm:main-precise} hold for $M$ and $\kappa$.
+Theorem~\ref{thm:main-precise} hold for $N$ and $\kappa$.
 \end{theorem}
 
 In Lean this is \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
@@ -377,11 +378,13 @@ theorem global_attractor_conjecture_complex_balanced
       ∀ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x →
         Tendsto x atTop (nhds xbar)
 \end{Verbatim}
-The proof combines three ingredients \cite{ShahGuo26}. First, complex balance at a positive state
-forces weak reversibility. Second, OpenAI's theorem \cite{OpenAIPersistence}: for a weakly reversible
-network with positive rates and $x_0 \in \Rpos$, a global forward solution exists and every such
-solution stays in a box $[\varepsilon, \varepsilon^{-1}]^d$ for some $\varepsilon \in (0,1)$. Third,
-the Horn--Jackson function
+Here \lean{ReactionNetwork d} is Definition~\ref{def:network}, \lean{massAction N κ} is $f_\kappa$,
+\lean{IsComplexBalanced} is \eqref{eq:cb} for every $\eta \in \N^d$ together with positivity of the
+state, and \lean{IsGlobalForwardSolution} is Definition~\ref{def:solution}. The proof combines three
+ingredients \cite{ShahGuo26}. First, complex balance at a positive state forces weak reversibility.
+Second, OpenAI's theorem \cite{OpenAIPersistence}: for a weakly reversible network with positive rates
+and $x_0 \in \Rpos$, a global forward solution exists and every such solution stays in a box
+$[\varepsilon, \varepsilon^{-1}]^d$ for some $\varepsilon \in (0,1)$. Third, the Horn--Jackson function
 $V(x) = \sum_i \bigl(x_i(\log(x_i/c_i) - 1) + c_i\bigr)$ is non-increasing along trajectories and
 stationary only at equilibria, and BitMiracle's descent argument \cite{BitMiracle26} replaces
 LaSalle's invariance principle to show that every limit point of a confined trajectory is the unique
@@ -389,69 +392,56 @@ positive equilibrium in its class.
 
 \subsection{Step 3: the bridge}\label{sec:bridge}
 
-\begin{definition}[Reduced network]\label{def:reduced}
-Let $N$ be a reaction network with positive rate constants $\kappa$. Its \emph{reduction} is the simple
-network $\Nflat$ with reaction set
-\[
-  E = \{(y_r, y'_r) : r \in \cR,\ y_r \neq y'_r\}
-\]
-and complex set $\C$, with rate constants
-\[
-  \kflat_{(y,y')} = \sum_{r :\, (y_r, y'_r) = (y, y')} \kappa_r \qquad ((y,y') \in E).
-\]
+\begin{definition}[Translation]\label{def:translation}
+For a reaction network $N$ with reaction set $E$, let $\iota N$ be the \texttt{crnt-lean} network on the
+species $\{1, \dots, d\}$ whose index set of reactions is $E$ itself, the reaction with index $e$ going
+from $y_e$ to $y'_e$. Positive rate constants $\kappa$ of $N$ are used unchanged as rate constants of
+$\iota N$.
 \end{definition}
 
+So $N$ and $\iota N$ have literally the same reactions; what differs is the surrounding definitions.
+
 \begin{lemma}[Bridge]\label{lem:bridge}
-Let $N$, $\kappa$ and $\Nflat$, $\kflat$ be as in Definition~\ref{def:reduced}.
+Let $N$ be a reaction network and $\kappa$ positive rate constants.
 \begin{enumerate}[label=(\alph*)]
-\item $\kflat_e > 0$ for every $e \in E$.
-\item $f^{\Nflat}_{\kflat}(x) = f_\kappa(x)$ for every $x \in \R^d$.
-\item $S^{\Nflat} = S$.
-\item If $N$ is complex balanced at $c \in \Rpos$ in the sense of Definition~\ref{def:kinetics}, then
-  $\Nflat$ is complex balanced at $c$ in the sense of Definition~\ref{def:simple-network}.
-\item A map $x : \R \to \R^d$ is a global forward solution for $(\Nflat, \kflat)$ starting at $x_0$ if
-  and only if it is one for $(N, \kappa)$.
+\item $\iota N$ is weakly reversible in the sense of \texttt{crnt-lean} if and only if $N$ is weakly
+  reversible in the sense of Definition~\ref{def:network}(e).
+\item The complexes of $\iota N$ are the complexes $\C$ of $N$, its linkage classes are those of $N$, and
+  its stoichiometric subspace is $S$. In particular $\iota N$ has deficiency $\delta$.
+\item The mass-action vector field of $\iota N$ is $f_\kappa$.
+\item If $\iota N$ is complex balanced at $c \in \Rpos$ in the sense of \texttt{crnt-lean}, then $N$ is
+  complex balanced at $c$ in the sense of Definition~\ref{def:kinetics}.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(a) Each $e \in E$ is $(y_r, y'_r)$ for at least one $r$, so $\kflat_e$ is a nonempty sum of positive
-numbers.
+(a) A one-step reaction from $y$ to $z$ exists in $\iota N$ exactly when $(y, z) \in E$, so the two
+reaction graphs are the same. A path in $N$ is a path in $\iota N$. Conversely, a path in $\iota N$ from
+$y'_e$ to $y_e$ has positive length, since a path of length zero would force $y'_e = y_e$, which
+Definition~\ref{def:network} excludes.
 
-(b) Split $\cR$ into trivial reactions, whose terms $\kappa_r x^{y_r}(y'_r - y_r)$ vanish, and
-nontrivial ones. Grouping the nontrivial reactions by the pair $(y_r, y'_r) \in E$ gives
-\[
-  f_\kappa(x) = \sum_{e = (y,y') \in E}\ \sum_{r :\, (y_r,y'_r) = e} \kappa_r\, x^{y}(y' - y)
-  = \sum_{(y,y') \in E} \kflat_{(y,y')}\, x^{y}(y' - y) = f^{\Nflat}_{\kflat}(x).
-\]
+(b) Both complex sets are the sources and targets of $E$, the undirected edges are the same, and the
+spanning vectors $y'_e - y_e$ of the two stoichiometric subspaces are the same.
 
-(c) The spanning set of $S$ consists of the vectors $y'_r - y_r$; those of trivial reactions are zero
-and the others are exactly the vectors $y' - y$ for $(y, y') \in E$.
+(c) The two vector fields are the same sum over $e \in E$, term by term.
 
-(d) Fix $\eta \in \N^d$. If $\eta \notin \C$, both sides of \eqref{eq:cb} for $\Nflat$ are empty sums.
-If $\eta \in \C$, let $T_\eta = \sum_{r :\, y_r = y'_r = \eta} \kappa_r c^{\eta}$ be the flux of the
-trivial reactions at $\eta$. The inflow of $N$ at $\eta$ is $T_\eta$ plus the sum over nontrivial $r$
-with $y'_r = \eta$, and the outflow is $T_\eta$ plus the sum over nontrivial $r$ with $y_r = \eta$.
-Grouping the nontrivial reactions by their pair in $E$ as in (b) shows that these two sums are the
-inflow and outflow of $\Nflat$ at $\eta$. Cancelling $T_\eta$ from \eqref{eq:cb} for $N$ gives
-\eqref{eq:cb} for $\Nflat$.
-
-(e) Both conditions say $x(0) = x_0$ and $\dot x(t)$ equals the same vector field at $x(t)$, by (b).
+(d) For $\eta \in \C$, the equation \eqref{eq:cb} at $\eta$ is the same sum over the same reactions in
+both libraries. For $\eta \notin \C$, both sides of \eqref{eq:cb} for $N$ are empty sums.
 \end{proof}
 
-Weak reversibility of $\Nflat$ is not needed: Theorem~\ref{thm:shahguo} derives it from complex balance.
-\TODO{If the Lean bridge differs from Definition~\ref{def:reduced} (for example, if it indexes the
-reduced reactions differently, or translates species through an equivalence with \lean{Fin d}),
-describe the actual construction here.}
+Part (c) is not used in the proof below. It confirms that the hypothesis of Step~1, applied to
+$\iota N$, concerns the same dynamical system as the conclusion of Step~2.
+\TODO{After the Lean pull request is merged: confirm that the Lean bridge is Definition~\ref{def:translation}
+and Lemma~\ref{lem:bridge}, and note that the Lean statement takes the deficiency hypothesis in the form
+``$\iota N$ has deficiency zero'', which is $\delta = 0$ by Lemma~\ref{lem:bridge}(b).}
 
 \subsection{Proof of the main theorem}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main-precise}]
-By Theorem~\ref{thm:dz-cb}, $N$ is complex balanced at some $c \in \Rpos$. By
-Lemma~\ref{lem:bridge}(a) and (d), the reduction $(\Nflat, \kflat)$ satisfies the hypotheses of
-Theorem~\ref{thm:shahguo}, which gives $\bar x$ with properties (a)--(d) for $\Nflat$. By
-Lemma~\ref{lem:bridge}(b), (c) and (e), the equilibria, the compatibility class of $x_0$ and the global
-forward solutions are the same for $N$ and $\Nflat$, so $\bar x$ has properties (a)--(d) for $N$.
+By Lemma~\ref{lem:bridge}(a) and (b), $\iota N$ is weakly reversible and has deficiency zero. By
+Theorem~\ref{thm:dz-cb}, applied to $\iota N$ with the rate constants $\kappa$, the network $\iota N$ is
+complex balanced at some $c \in \Rpos$. By Lemma~\ref{lem:bridge}(d), $N$ is complex balanced at $c$.
+Theorem~\ref{thm:shahguo} now gives $\bar x$ with properties (a)--(d) for $N$.
 \end{proof}
 
 \begin{remark}
@@ -504,8 +494,8 @@ Paper & Lean declaration & Source \\
 Theorem~\ref{thm:main}, \ref{thm:main-precise} & \TODO{name} & this work \\
 Theorem~\ref{thm:dz-cb} & \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} & upstream \cite{CRNTLean} \\
 Theorem~\ref{thm:shahguo} & \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced} & upstream \cite{ShahGuo26} \\
-Definition~\ref{def:reduced} & \TODO{name} & this work \\
-Lemma~\ref{lem:bridge}(a)--(e) & \TODO{names} & this work \\
+Definition~\ref{def:translation} & \TODO{name} & this work \\
+Lemma~\ref{lem:bridge}(a)--(d) & \TODO{names} & this work \\
 Examples~\ref{ex:cycle}--\ref{ex:logistic} & \TODO{names, or ``not formalized''} & this work \\
 \bottomrule
 \end{tabular}
@@ -527,8 +517,9 @@ say so.}
 
 \paragraph{Trusted base.}
 We rely on Lean's kernel, on the Mathlib definitions used in the statement, and on the faithfulness of
-the definitions in the statement, which come from \texttt{crnt-lean} (weak reversibility, deficiency) and
-from the Shah--Guo development (vector field, stoichiometric subspace, global forward solution). The
+the definitions in the statement. The deficiency is \texttt{crnt-lean}'s, applied to the translated network
+$\iota N$; network, weak reversibility, vector field, stoichiometric subspace and global forward solution
+are those of OpenAI's model as used by Shah and Guo. The
 upstream proofs, in particular the roughly 7,900 lines of persistence modules \cite{BitMiracle26}, are
 trusted through the kernel check, not through a line-by-line review.
 \TODO{Record who reviewed the statement's definitions by hand against Definitions~\ref{def:network}--\ref{def:solution}, and when.}
@@ -664,8 +655,8 @@ for all forward time and that they converge. The searches are not exhaustive.
 \begin{itemize}[leftmargin=1.5em]
 \item The deficiency zero theorem also says that a network that is not weakly reversible has no positive
   equilibrium and no positive periodic orbit for any rates. That half is not part of Theorem~\ref{thm:main}.
-\item Theorem~\ref{thm:main} does not state Lyapunov stability of $\bar x$ within its class.
-  \TODO{Update if the Lean development includes stability.}
+\item Theorem~\ref{thm:main} does not state Lyapunov stability of $\bar x$ within its class, which is part
+  of the classical deficiency zero theorem.
 \item Only mass-action kinetics with constant rates is covered.
 \item As explained in Section~\ref{sec:intro}, the result inherits the status of the upstream persistence
   proof, which has been machine checked but, to our knowledge, not refereed.
