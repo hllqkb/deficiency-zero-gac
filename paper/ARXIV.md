@@ -7,16 +7,17 @@
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
 | 1 | ~~Lean 主定理合进 main，`build.yml` 在 main 上通过~~ **已完成**：d6de2f8，run 47536676505（12-05 15:36 UTC），9 条 `#print axioms` 都只有 `[propext, Classical.choice, Quot.sound]` | Lean 会话 | https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47536676505 |
-| 2 | 把正文剩下的 `\TODO{}` 填掉（Lean 相关的已填完，剩两位作者的贡献、人工核对定义） | 作者 | `paper.yml` 的 job summary 显示 TODO 为 0 |
+| 2 | ~~把正文的 `\TODO{}` 填掉~~ **已完成**（12-06）：正文 0 处 TODO | — | `paper.yml` 的 job summary 显示 TODO 为 0 |
 | 3 | ~~摘要里那句 CI 的话只有第 1 条做完才能留~~ **已满足**：第 1 条有 run 链接，这句可以留 | — | — |
 | 4 | ~~定作者署名和单位~~ **已完成**：Jiangtao Liu（Jiangxi Agricultural University, Nanchang, China）、Pengtao Huang（Xiamen University, Xiamen, China），不放邮箱 | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
 | 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 d6de2f8 | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文（第 6.2 节对 crnt-lean 的描述已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
-| 7 | 把 `\draftbannertrue` 改成 `\draftbannerfalse` | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
+| 7 | 第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`（现在的横幅写着「投稿前 P. Huang 要完成核对」） | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
-| 9 | Pengtao Huang 同意署名、读过全文，说明自己做了什么，填进正文 `\TODO{P. Huang's contribution}` | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
+| 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
 | 10 | 投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号（12-06 按标题和作者都没搜到），有就把参考文献 `ShahGuo26` 换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
 | 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 6.2 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
+| 12 | **硬门槛，没做完不提交**：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.4 节和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立 | 两位作者 | 他本人确认核完 |
 
 ## 1. 表单字段（可直接粘贴）
 
@@ -177,7 +178,7 @@ arXiv 提供 6 种，选了不能改：
 10. **编译结果页**：编译成功就点 Preview 看 PDF，逐页核对（红色 TODO 和草稿横幅都不应出现）；失败就看日志。
 11. 点 **Continue** 进 **Metadata**：按第 1 节粘贴 Title、Authors、Abstract、Comments；MSC-class 填第 1 节那行；其余留空。字段只收 ASCII，别从 PDF 里复制（弯引号、长破折号、fi 连字会报 Bad character）。
 12. **Preview / 核对页**：再看一遍元数据和 PDF。
-13. **所有作者同意署名、读过全文。** arXiv 元数据说明原文："It is the responsibility of the submitter to ensure that all authors consent to the article being submitted." 提交人（第一作者）要确认 Pengtao Huang 同意署名、读过全文，并写好他的贡献（正文 `\TODO{P. Huang's contribution}`），之后才能点提交。
+13. **所有作者同意署名、读过全文。** arXiv 元数据说明原文："It is the responsibility of the submitter to ensure that all authors consent to the article being submitted." 提交人（第一作者）要确认 Pengtao Huang 同意署名，并且第 0 节第 12 条（他核完定义、主定理陈述和全文）已经做完，之后才能点提交。
 14. **停在这里。** 最后一步「Submit」由作者本人点。美东时间工作日 14:00 前提交，一般当天 20:00（美东）公开；周五周六不公告。提交后、公开前发现问题，可以在用户页点 Unsubmit 撤回修改。
 
 来源：info.arxiv.org/help/submit/index.html，info.arxiv.org/help/prep.html，info.arxiv.org/help/availability.html

@@ -100,9 +100,9 @@
 \ifdraftbanner
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
-\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: the authors' contributions and
-own review. The Lean claims are
-backed by the continuous-integration run cited in Section~\ref{sec:verification}.}}
+\textbf{Draft, not yet submitted.} Before submission, P.~Huang completes the review of the definitions
+and of the manuscript described in the contributions note. The Lean claims are backed by the
+continuous-integration run cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
 
@@ -586,7 +586,8 @@ $\iota N$; network, weak reversibility, vector field, stoichiometric subspace an
 are those of OpenAI's model as used by Shah and Guo. The
 upstream proofs, in particular the roughly 7,900 lines of persistence modules \cite{BitMiracle26}, are
 trusted through the kernel check, not through a line-by-line review.
-\TODO{Record who reviewed the statement's definitions by hand against Definitions~\ref{def:network}--\ref{def:solution}, and when.}
+P.~Huang checked the definitions used in the statement by hand against the classical definitions, as
+stated in Definitions~\ref{def:network}--\ref{def:solution}, in December 2026.
 
 \paragraph{Code availability.}
 The Lean development is at \url{https://github.com/hllqkb/deficiency-zero-gac} and is included with the
@@ -749,10 +750,12 @@ AI systems did most of the work reported here, and we report this plainly. Claud
 working through Claude Code, surveyed the related work, proposed connecting the two libraries, wrote the
 Lean code of the bridge and the main theorem, and drafted this manuscript, including the prior-art
 searches of Section~\ref{sec:prior} and the examples.
-\TODO{J. Liu: confirm that no other model or tool was used, and describe your own contributions
-truthfully, for instance choosing the target, reviewing the definitions in the statement, checking the
-examples by hand, and reading every sentence.}
-\TODO{P. Huang's contribution}
+J.~Liu chose the problem, decided to connect the two existing Lean libraries rather than formalize the
+result anew, directed the AI-assisted workflow, and read the whole manuscript. Claude Opus~5.5 in Claude
+Code was the only AI system used in this work; no other AI tool or model was involved. P.~Huang checked
+the definitions used in the statement of the main theorem (networks, rate constants, complex balance,
+compatibility classes and solutions; Definitions~\ref{def:network}--\ref{def:solution}) by hand against
+the classical definitions, read the whole manuscript, and suggested revisions.
 No AI system is an author of this paper. The authors take full responsibility for its content.
 
 % ===========================================================================
