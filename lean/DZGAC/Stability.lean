@@ -56,10 +56,7 @@ lemma lyap_self (xs : Fin d → ℝ) : lyap xs xs = 0 := by
 /-- On the positive orthant, `lyap xs` vanishes only at `xs`. -/
 lemma lyap_pos {xs x : Fin d → ℝ} (hxs : PositiveState xs) (hx : PositiveState x)
     (hne : x ≠ xs) : 0 < lyap xs x := by
-  obtain ⟨i, hi⟩ : ∃ i, x i ≠ xs i := by
-    by_contra h
-    push_neg at h
-    exact hne (funext h)
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ xs i := Function.ne_iff.mp hne
   unfold lyap
   exact Finset.sum_pos' (fun j _ => lyap_term_nonneg (hx j) (hxs j))
     ⟨i, Finset.mem_univ i, lyap_term_pos (hx i) (hxs i) hi⟩
@@ -191,8 +188,8 @@ theorem IsComplexBalanced.lyapunov_stable (hκ : ∀ e, 0 < κ e) (hcb : IsCompl
   have hVx : ∀ s : ℝ, 0 ≤ s → lyap xbar (x s) < m := fun s hs =>
     (hbar.lyap_le_of_solution hκ hx hpos hs).trans_lt hVx0
   -- If the trajectory got `ε` away from `xbar`, it would have crossed the sphere of radius `r`.
-  by_contra hfar
-  push_neg at hfar
+  by_contra hfar'
+  have hfar : ε ≤ ‖x t - xbar‖ := not_lt.mp hfar'
   have hxc : ContinuousOn x (Set.Icc 0 t) := fun s hs =>
     (hx.2 s hs.1).continuousAt.continuousWithinAt
   have hcont : ContinuousOn (fun s => ‖x s - xbar‖) (Set.Icc 0 t) :=
