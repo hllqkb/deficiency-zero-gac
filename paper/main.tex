@@ -36,9 +36,7 @@
 \newcommand{\TODO}[1]{\stepcounter{todocount}\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 \AtEndDocument{\typeout{TODO-COUNT: \arabic{todocount}}}
 
-% Author block (decided by the author on 5 December 2026: one author, no e-mail).
-\newcommand{\AUTHORNAME}{Jiangtao Liu}
-\newcommand{\AFFILIATION}{Jiangxi Agricultural University, Nanchang, China}
+% Author block (decided on 5 December 2026: two authors, in this order, no e-mail addresses).
 
 % ---------------------------------------------------------------------------
 % Notation
@@ -86,12 +84,13 @@
 
 \hypersetup{
   pdftitle={Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof},
-  pdfauthor={Jiangtao Liu},
+  pdfauthor={Jiangtao Liu, Pengtao Huang},
   pdfkeywords={deficiency zero theorem, global attractor conjecture, mass-action kinetics, complex balance, Lean, formal verification}
 }
 
 \title{Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof}
-\author{\AUTHORNAME\\ \AFFILIATION}
+\author{Jiangtao Liu\\ Jiangxi Agricultural University, Nanchang, China
+  \and Pengtao Huang\\ Xiamen University, Xiamen, China}
 \date{December 2026}
 
 \begin{document}
@@ -101,8 +100,8 @@
 \ifdraftbanner
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
-\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: the author's own
-review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
+\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: the authors' contributions and
+own review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
 backed by the continuous-integration run cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
@@ -747,10 +746,11 @@ AI systems did most of the work reported here, and we report this plainly. Claud
 working through Claude Code, surveyed the related work, proposed connecting the two libraries, wrote the
 Lean code of the bridge and the main theorem, and drafted this manuscript, including the prior-art
 searches of Section~\ref{sec:prior} and the examples.
-\TODO{Author: confirm that no other model or tool was used, and describe your own contributions
+\TODO{J. Liu: confirm that no other model or tool was used, and describe your own contributions
 truthfully, for instance choosing the target, reviewing the definitions in the statement, checking the
 examples by hand, and reading every sentence.}
-No AI system is an author of this paper. The author takes full responsibility for its content.
+\TODO{P. Huang's contribution}
+No AI system is an author of this paper. The authors take full responsibility for its content.
 
 % ===========================================================================
 \begin{thebibliography}{99}
