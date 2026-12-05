@@ -59,15 +59,31 @@ theorem cycle_numComplexes : (toCRNT GAC.Sanity.cycle).numComplexes = 3 := by
 /-- The cycle has deficiency zero (crnt-lean's definition). -/
 theorem cycle_deficiencyZero : (toCRNT GAC.Sanity.cycle).DeficiencyZero := by
   refine CRNT.Network.deficiencyZero_of_minor _ cycleMinorReactions cycleMinorSpecies ?_ ?_
-  · -- the minor is `[[-1, 0], [1, -1]]`, with determinant `1`
+  · -- the minor is `[[-1, 0], [1, -1]]`, with determinant `1`; entry `(i, j)` is
+    -- `target (σ i) - source (σ i)` of reaction `j`
+    have t00 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).target
+        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
+    have s00 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).source
+        (cycleMinorSpecies 0) = 1 := by first | rfl | decide
+    have t10 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).target
+        (cycleMinorSpecies 1) = 1 := by first | rfl | decide
+    have s10 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 0)).source
+        (cycleMinorSpecies 1) = 0 := by first | rfl | decide
+    have t01 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).target
+        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
+    have s01 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).source
+        (cycleMinorSpecies 0) = 0 := by first | rfl | decide
+    have t11 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).target
+        (cycleMinorSpecies 1) = 0 := by first | rfl | decide
+    have s11 : ((toCRNT GAC.Sanity.cycle).reaction (cycleMinorReactions 1)).source
+        (cycleMinorSpecies 1) = 1 := by first | rfl | decide
     rw [Matrix.det_fin_two]
     first
+      | (simp only [Matrix.of_apply, t00, s00, t10, s10, t01, s01, t11, s11, Nat.cast_zero,
+          Nat.cast_one]; norm_num; done)
+      | (norm_num [t00, s00, t10, s10, t01, s01, t11, s11]; done)
       | (simp [cycleMinorReactions, cycleMinorSpecies, toCRNT, GAC.Sanity.cA, GAC.Sanity.cB,
           GAC.Sanity.cC]; done)
-      | (norm_num [cycleMinorReactions, cycleMinorSpecies, toCRNT, GAC.Sanity.cA,
-          GAC.Sanity.cB, GAC.Sanity.cC]; done)
-      | decide
-      | (norm_cast; decide)
   · -- `n = 3 ≤ 2 + ℓ`, since there is at least one linkage class
     have hl : 0 < (toCRNT GAC.Sanity.cycle).numLinkageClasses := by
       unfold CRNT.Network.numLinkageClasses
