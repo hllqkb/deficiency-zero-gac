@@ -101,10 +101,9 @@
 \ifdraftbanner
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
-\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet established. In particular,
-until the Lean continuous-integration run cited in Section~\ref{sec:verification} exists, this draft does
-not claim that the main theorem has been checked by Lean; it describes the intended formal statement and
-the verified upstream results it is built from.}}
+\textbf{Draft.} Items marked \textcolor{red}{\textbf{[TODO]}} are not yet settled: authorship, the
+authors' own review, the repository's visibility and the Shah--Guo arXiv identifier. The Lean claims are
+backed by the continuous-integration run cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
 
@@ -123,8 +122,8 @@ the resulting single theorem, whose only hypotheses are weak reversibility, defi
 positivity of the rates. The bridge views each network of the Shah--Guo development as a crnt-lean
 network with the same reactions, and shows that the two libraries' notions of weak reversibility,
 mass-action vector field, stoichiometric subspace and complex balance agree under this identification.
-\TODO{After the Lean CI run on main passes: one sentence stating that the main theorem builds from a
-clean checkout in continuous integration and depends only on Lean's three standard axioms.}
+The main theorem builds from a clean checkout in continuous integration and depends only on Lean's
+three standard axioms.
 To our knowledge no earlier formal development proves, for all weakly reversible deficiency-zero
 networks, both global existence of positive solutions and their convergence; we list the searches behind
 this statement. The proof relies on the upstream formalization of boundedness and persistence, which we
@@ -431,9 +430,12 @@ both libraries. For $\eta \notin \C$, both sides of \eqref{eq:cb} for $N$ are em
 
 Part (c) is not used in the proof below. It confirms that the hypothesis of Step~1, applied to
 $\iota N$, concerns the same dynamical system as the conclusion of Step~2.
-\TODO{After the Lean pull request is merged: confirm that the Lean bridge is Definition~\ref{def:translation}
-and Lemma~\ref{lem:bridge}, and note that the Lean statement takes the deficiency hypothesis in the form
-``$\iota N$ has deficiency zero'', which is $\delta = 0$ by Lemma~\ref{lem:bridge}(b).}
+In Lean, $\iota$ is \lean{DZGAC.toCRNT} for networks and \lean{DZGAC.toRates} for rate constants, and
+the main theorem takes its deficiency hypothesis in the form \lean{(toCRNT N).DeficiencyZero}, that is,
+``$\iota N$ has deficiency zero''. By Lemma~\ref{lem:bridge}(b) this is $\delta = 0$ for $N$. The Lean
+development proves the parts of (b) that concern the stoichiometric subspace and the complexes (every
+complex of $\iota N$ is a listed complex of $N$); it does not need the part about linkage classes,
+because \texttt{crnt-lean} computes $\ell$ directly on the reactions of $\iota N$, which are those of $N$.
 
 \subsection{Proof of the main theorem}
 
@@ -470,15 +472,63 @@ shows that \lean{d13f23b} is \lean{v4.34.0} plus one commit that changes only th
 
 \subsection{The formal statement}\label{sec:formal-statement}
 
-\TODO{Insert the final Lean statement of the main theorem (declaration name, file, and the statement
-with its proof omitted) once the Lean pull request is merged into main. Then list every definition the
-statement uses, with its source library, as in Section~4.2 of \cite{BitMiracle26}.}
+The main theorem is \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}
+in \lean{lean/DZGAC/Main.lean}. Its statement, with the proof omitted, is
+\begin{Verbatim}
+theorem deficiency_zero_global_stability
+    (N : ReactionNetwork d) (κ : Reaction N → ℝ) (hκ : ∀ e, 0 < κ e)
+    (hwr : WeaklyReversible N) (hδ : (toCRNT N).DeficiencyZero)
+    (x0 : Fin d → ℝ) (hx0 : PositiveState x0) :
+    ∃ xbar : Fin d → ℝ,
+      PositiveState xbar ∧ massAction N κ xbar = 0 ∧ xbar - x0 ∈ GAC.stoichSubspace N ∧
+      (∀ z : Fin d → ℝ, PositiveState z → massAction N κ z = 0 →
+        z - x0 ∈ GAC.stoichSubspace N → z = xbar) ∧
+      (∃ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x) ∧
+      ∀ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x →
+        Tendsto x atTop (nhds xbar)
+\end{Verbatim}
+The source writes \lean{$\mathcal{N}$ xbar}, Mathlib's notation for \lean{nhds xbar}. The conclusion is copied
+from Theorem~\ref{thm:shahguo}; only the hypotheses differ. The statement uses the following
+definitions.
+\begin{itemize}[leftmargin=1.5em]
+\item \lean{ReactionNetwork d}, \lean{Reaction N}, \lean{WeaklyReversible}, \lean{massAction},
+  \lean{PositiveState} and \lean{IsGlobalForwardSolution} are in the namespace \lean{GAC.Persistence},
+  file \lean{lean/GAC/Persistence/Model/Network.lean} of \cite{ShahGuo26}; they are OpenAI's
+  definitions \cite{OpenAIPersistence} as adapted by BitMiracle \cite{BitMiracle26}. A network is a
+  finite set of complexes and a finite set of reactions between them with source different from target
+  (Definition~\ref{def:network}); \lean{WeaklyReversible N} asks for a path of positive length
+  (\lean{Relation.TransGen}) from the target of each reaction back to its source;
+  \lean{massAction N κ} is $f_\kappa$; \lean{PositiveState x} means $x \in \Rpos$; and
+  \lean{IsGlobalForwardSolution N κ x0 x} is Definition~\ref{def:solution}.
+\item \lean{GAC.stoichSubspace N}, in \lean{lean/GAC/DetailedBalance.lean} of \cite{ShahGuo26} (from
+  \cite{BitMiracle26}), is the span of the reaction vectors $y'_e - y_e$.
+\item \lean{toCRNT N}, in \lean{lean/DZGAC/Bridge.lean}, is the translation $\iota N$ of
+  Definition~\ref{def:translation}.
+\item \lean{CRNT.Network.DeficiencyZero}, in \lean{CRNT/Deficiency/Definition.lean} of \cite{CRNTLean}, is
+  $n - \ell - s = 0$ computed in $\mathbb{Z}$, where $n$ is the number of sources and targets of
+  reactions, $\ell$ the number of classes of the linkage relation on them, and $s$ the dimension of the
+  stoichiometric subspace.
+\end{itemize}
+With these readings the first three conjuncts say that $\bar x$ is a positive equilibrium in
+$x_0 + S$, the fourth that it is the only one, and the last two are Theorem~\ref{thm:main-precise}(c)
+and (d).
 
 \subsection{The bridge}
 
-\TODO{Describe the Lean files of the bridge: their names, line counts (\lean{wc -l} on the merged
-commit), and which part of Lemma~\ref{lem:bridge} each proves. State the total number of lines written
-for this project.}
+Three files were written for Theorem~\ref{thm:main}. Line counts are for commit \lean{d6de2f8}, first
+in total and then without comments and blank lines.
+\begin{itemize}[leftmargin=1.5em]
+\item \lean{lean/DZGAC/Bridge.lean} (155 lines; 84 without comments): Definition~\ref{def:translation}
+  and Lemma~\ref{lem:bridge}.
+\item \lean{lean/DZGAC/Main.lean} (66 lines; 22 without comments): the main theorem. Its proof is two
+  steps: \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} applied to \lean{toCRNT N}, then
+  \lean{isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} and
+  \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}.
+\item \lean{lean/DZGAC/Examples.lean} (87 lines; 55 without comments): Example~\ref{ex:cycle}.
+\end{itemize}
+Together these are 308 lines, 161 without comments and blank lines. The file
+\lean{lean/DZGAC/Imports.lean} (15 lines) only checks that the two libraries elaborate together. No
+upstream file is copied or modified.
 
 \subsection{Correspondence with the paper}
 
@@ -491,12 +541,16 @@ Declarations marked ``upstream'' are imported unchanged.
 \toprule
 Paper & Lean declaration & Source \\
 \midrule
-Theorem~\ref{thm:main}, \ref{thm:main-precise} & \TODO{name} & this work \\
+Theorem~\ref{thm:main}, \ref{thm:main-precise} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability} & this work \\
 Theorem~\ref{thm:dz-cb} & \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} & upstream \cite{CRNTLean} \\
 Theorem~\ref{thm:shahguo} & \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced} & upstream \cite{ShahGuo26} \\
-Definition~\ref{def:translation} & \TODO{name} & this work \\
-Lemma~\ref{lem:bridge}(a)--(d) & \TODO{names} & this work \\
-Examples~\ref{ex:cycle}--\ref{ex:logistic} & \TODO{names, or ``not formalized''} & this work \\
+Definition~\ref{def:translation} & \lean{DZGAC.toCRNT}, \lean{DZGAC.toRates} & this work \\
+Lemma~\ref{lem:bridge}(a) & \lean{DZGAC.weaklyReversible\_\allowbreak toCRNT\_\allowbreak iff} & this work \\
+Lemma~\ref{lem:bridge}(b) & \lean{DZGAC.stoichSubspace\_\allowbreak toCRNT}, \lean{DZGAC.complexes\_\allowbreak toCRNT\_\allowbreak subset} (partly; see Section~\ref{sec:bridge}) & this work \\
+Lemma~\ref{lem:bridge}(c) & \lean{DZGAC.massActionVectorField\_\allowbreak toCRNT} & this work \\
+Lemma~\ref{lem:bridge}(d) & \lean{DZGAC.isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} & this work \\
+Example~\ref{ex:cycle} & \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability}, \lean{cycle\_\allowbreak weaklyReversible}, \lean{cycle\_\allowbreak deficiencyZero} & this work \\
+Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} & not formalized & \\
 \bottomrule
 \end{tabular}
 \caption{Numbered results and the Lean declarations that state them.}
@@ -509,11 +563,22 @@ The repository's continuous integration (GitHub Actions, workflow \lean{build.ym
 from a clean checkout, fails if the build log reports a declaration of this package that uses
 \lean{sorry}, and runs \lean{\#print axioms} on every declaration listed in \lean{lean/Audit.lean},
 failing unless each reports exactly \lean{[propext, Classical.choice, Quot.sound]}.
-\TODO{After the Lean pull request is merged: give the commit, the date and the link of the passing run on
-main, the list of declarations in \lean{lean/Audit.lean}, and the number of build jobs. Only then may
-this section say that the main theorem is verified.}
-\TODO{State whether a kernel replay with \lean{leanchecker} was run, and its result; if it was not run,
-say so.}
+The run of this workflow on commit \lean{d6de2f8} of the main branch, completed on 5~December~2026
+(\url{https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47536676505}), built 9,037 jobs without
+error, found no \lean{sorry} in this package, and printed exactly
+\lean{[propext, Classical.choice, Quot.sound]} for each of the nine declarations in
+\lean{lean/Audit.lean}. Those used in this paper are the main theorem
+\lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}, the example theorems
+\lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability} and
+\lean{DZGAC.Examples.cycle\_\allowbreak deficiencyZero}, and the upstream theorems
+\lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
+and \lean{CRNT.Network.deficiencyZeroTheorem}; the other four concern a separate result that this paper
+does not discuss. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
+main theorem also covers the upstream results its proof uses, including
+\lean{CRNT.Network.exists\_\allowbreak isComplexBalanced}. The workflow checks out the repository afresh
+and restores previously built dependencies from a cache keyed by the lakefile and the toolchain; the
+dependencies are pinned to the commits listed above.
+No independent kernel replay, for example with \lean{leanchecker}, has been run for this project.
 
 \paragraph{Trusted base.}
 We rely on Lean's kernel, on the Mathlib definitions used in the statement, and on the faithfulness of
@@ -526,8 +591,8 @@ trusted through the kernel check, not through a line-by-line review.
 
 \paragraph{Code availability.}
 The Lean development is at \url{https://github.com/hllqkb/deficiency-zero-gac} and is included with the
-arXiv version as ancillary files.
-\TODO{Make the repository public before submission, and cite the exact commit or tag.}
+arXiv version as ancillary files. The version described here is commit \lean{d6de2f8}.
+\TODO{Make the repository public before submission.}
 
 % ===========================================================================
 \section{Examples}\label{sec:examples}
@@ -597,8 +662,14 @@ $\kappa_1\kappa_4 = \kappa_2\kappa_3$. For other rates neither Theorem~\ref{thm:
 Theorem~\ref{thm:main} applies.
 \end{example}
 
-\TODO{Record which of Examples~\ref{ex:cycle}--\ref{ex:logistic} are formalized, and by which
-declarations; remove any claim that is not.}
+Of these, only Example~\ref{ex:cycle} is formalized, for all positive rate constants: the Lean theorem
+\lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability} applies the main theorem to Shah
+and Guo's network \lean{GAC.Sanity.cycle}, with weak reversibility proved in
+\lean{cycle\_\allowbreak weaklyReversible} and deficiency zero in \lean{cycle\_\allowbreak deficiencyZero}.
+The bound $s \ge 2$ in the latter comes from \texttt{crnt-lean}'s \lean{deficiencyZero\_\allowbreak of\_\allowbreak minor},
+applied to the $2 \times 2$ minor of the reactions $A \to B$, $B \to C$ and the species $A$, $B$, whose
+determinant is $1$. The explicit formula for $\bar x$ in Example~\ref{ex:cycle} and
+Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} are not formalized.
 
 % ===========================================================================
 \section{Discussion}\label{sec:discussion}
@@ -676,10 +747,9 @@ AI systems did most of the work reported here, and we report this plainly. Claud
 working through Claude Code, surveyed the related work, proposed connecting the two libraries, wrote the
 Lean code of the bridge and the main theorem, and drafted this manuscript, including the prior-art
 searches of Section~\ref{sec:prior} and the examples.
-\TODO{Confirm the models and tools actually used for the Lean code (and whether any other model, for
-example a code-review model, was used), and describe the human author's own contributions truthfully: for
-instance, choosing the target, reviewing the definitions in the statement, checking the examples by hand,
-and reading every sentence.}
+\TODO{Author: confirm that no other model or tool was used, and describe your own contributions
+truthfully, for instance choosing the target, reviewing the definitions in the statement, checking the
+examples by hand, and reading every sentence.}
 No AI system is an author of this paper. The author(s) take full responsibility for its content.
 
 % ===========================================================================
@@ -787,8 +857,8 @@ D.~Siegel and D.~MacLean, \emph{Global stability of complex balanced mechanisms}
 \textbf{27} (2000), no.~1--2, 89--110, doi:10.1023/A:1019183206064.
 
 \bibitem{ThisRepo}
-\texttt{deficiency-zero-gac}, \url{https://github.com/hllqkb/deficiency-zero-gac}.
-\TODO{Commit or tag of the version described.}
+\texttt{deficiency-zero-gac}, \url{https://github.com/hllqkb/deficiency-zero-gac}, commit
+\texttt{d6de2f8}.
 
 \end{thebibliography}
 

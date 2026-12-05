@@ -6,9 +6,9 @@
 
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
-| 1 | Lean 主定理合进 main，`build.yml` 在 main 上通过，`lean/Audit.lean` 里有主定理那一行 | Lean 会话 | Actions 上有绿色 run，摘要里主定理只依赖 `[propext, Classical.choice, Quot.sound]` |
-| 2 | 把正文所有 `\TODO{}` 填掉：声明名、行数、CI 链接、例子有没有形式化、作者贡献 | 论文会话 + 作者 | `paper.yml` 的 job summary 显示 TODO 为 0 |
-| 3 | 摘要里那句 CI 的话（见第 1 节标了 PENDING 的句子）只有第 1 条做完才能留 | 作者 | 第 1 条有 run 链接 |
+| 1 | ~~Lean 主定理合进 main，`build.yml` 在 main 上通过~~ **已完成**：d6de2f8，run 47536676505（12-05 15:36 UTC），9 条 `#print axioms` 都只有 `[propext, Classical.choice, Quot.sound]` | Lean 会话 | https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47536676505 |
+| 2 | 把正文剩下的 `\TODO{}` 填掉（Lean 相关的已填完，剩作者署名、作者贡献、人工核对定义、核对 crnt-lean 一段、仓库公开、Shah–Guo 的 arXiv 号） | 作者 | `paper.yml` 的 job summary 显示 TODO 为 0 |
+| 3 | ~~摘要里那句 CI 的话只有第 1 条做完才能留~~ **已满足**：第 1 条有 run 链接，这句可以留 | — | — |
 | 4 | 定作者署名和单位，填 `\AUTHORNAME`、`\AFFILIATION`、`\AUTHOREMAIL` | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
 | 5 | 仓库 `hllqkb/deficiency-zero-gac` 改成公开（现在是 PRIVATE），正文引用具体提交或 tag | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文，核对第 6.2 节对 crnt-lean 的描述（最好先写信给 crnt-lean 作者 Mike Arpaia 核实） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
@@ -29,13 +29,13 @@ Global convergence of weakly reversible deficiency-zero mass-action systems: an 
 FIRSTNAME LASTNAME (AFFILIATION)
 ```
 
-**Abstract**（1897 字符，上限 1920；纯 ASCII。标 PENDING 的那句只有 Lean CI 在 main 上通过后才能留，否则删掉，删掉后 1775 字符）
+**Abstract**（1897 字符，上限 1920；纯 ASCII。原来标 PENDING 的那句已有 main 上的 CI 记录支撑，可以留；以后 Lean 代码改动后 CI 失败就删掉它，删掉后 1775 字符）
 
 ```
 We give a Lean 4 proof that every weakly reversible mass-action system of deficiency zero, for every choice of positive rate constants, has exactly one positive equilibrium in each positive stoichiometric compatibility class, and that from every positive initial state a solution exists for all forward time and every such solution converges to that equilibrium. Mathematically this is a known consequence of two results: the deficiency zero theorem of Horn, Jackson and Feinberg, which makes every such system complex balanced, and the global attractor theorem for complex-balanced systems. Both have recently been formalized in Lean, in independent libraries that use different definitions of reaction networks, rate constants and complex balance. The crnt-lean library proves the existence part of the deficiency zero theorem, and the development of Shah and Guo, built on formalizations by BitMiracle AI Lab and OpenAI, proves global convergence for complex-balanced systems. Our contribution is the bridge between the two libraries and the resulting single theorem, whose only hypotheses are weak reversibility, deficiency zero and positivity of the rates. The bridge views each network of the Shah-Guo development as a crnt-lean network with the same reactions, and shows that the two libraries' notions of weak reversibility, mass-action vector field, stoichiometric subspace and complex balance agree under this identification. The main theorem builds from a clean checkout in continuous integration and depends only on Lean's three standard axioms. To our knowledge no earlier formal development proves, for all weakly reversible deficiency-zero networks, both global existence of positive solutions and their convergence; we list the searches behind this statement. The proof relies on the upstream formalization of boundedness and persistence, which we check only through Lean's kernel.
 ```
 
-PENDING 的句子是：`The main theorem builds from a clean checkout in continuous integration and depends only on Lean's three standard axioms.`
+原 PENDING 的句子是：`The main theorem builds from a clean checkout in continuous integration and depends only on Lean's three standard axioms.`
 
 摘要和正文摘要一致；正文里这句现在是红色 TODO。改摘要时两边一起改，粘贴前用下面的命令核长度和 ASCII（只读文件，不编译）：
 
@@ -135,7 +135,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 3. **AI 使用。** arXiv 要求在文中说明用了生成式 AI（本文致谢一节已写，作者要核实并补全）；AI 不能署名；每个署名作者对全部内容负责，包括 AI 写错的。2026-05 TechCrunch 报道 arXiv 会对「让 AI 做全部工作」的作者禁投一年，但 arXiv 官方的 moderation、code of conduct 页面上没找到原文，以官方页面为准。
 4. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 5. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库现在是私有的。
-6. **主定理的 Lean 校验还没完成。** 在 main 上没有通过的 CI 记录之前，正文和摘要都不能写「校验通过」。
+6. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 d6de2f8 的 run 47536676505；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
 7. **对 crnt-lean 的描述可能有争议。** 第 6.2 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，建议投稿前请 crnt-lean 作者确认。
 8. **许可证一旦选定不能改。**
 
