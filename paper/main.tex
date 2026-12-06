@@ -32,7 +32,7 @@
 % Draft controls
 % ---------------------------------------------------------------------------
 \newif\ifdraftbanner
-\draftbannertrue   % set to \draftbannerfalse only when no \TODO is left
+\draftbannerfalse  % P. Huang finished the review on 2026-12-06
 \newcounter{todocount}
 \newcommand{\TODO}[1]{\stepcounter{todocount}\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 \AtEndDocument{\typeout{TODO-COUNT: \arabic{todocount}}}
