@@ -2,7 +2,7 @@
 
 本文件给投稿人自己看：中文说明，要粘进 arXiv 表单的字段是英文、纯 ASCII。规则都是 2026-12-05 打开 info.arxiv.org 原页面核过的，链接写在每节末尾。注册账号、接受条款、选许可证、点 Submit 都由投稿人自己做；本文件的逐屏步骤停在 Submit 之前。
 
-## 0. 现在能不能投：不能，先做完这些
+## 0. 现在能不能投：还差背书人（第 8 条）和投稿前的第 10、13 条
 
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
@@ -12,12 +12,12 @@
 | 4 | ~~定作者署名和单位~~ **已完成**：Jiangtao Liu（Jiangxi Agricultural University, Nanchang, China）、Pengtao Huang（Xiamen University, Xiamen, China），不放邮箱。12-06 定为共同第一作者，顺序不变，正文用两人名字上的同一个脚注表示（见第 1 节 Authors 的说明） | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
 | 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 8921d6b | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文（第 6.2 节对 crnt-lean 的描述已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
-| 7 | 第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`（现在的横幅写着「投稿前 P. Huang 要完成核对」） | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
+| 7 | ~~第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`~~ **已完成**（12-06）：横幅已关 | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到 cs 方向的背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
 | 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
 | 10 | 投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号（12-06 按标题和作者都没搜到），有就把参考文献 `ShahGuo26` 换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
 | 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 6.2 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
-| 12 | **硬门槛，没做完不提交**：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.5 节和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7）的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
+| 12 | ~~硬门槛~~ **已完成**（12-06）：用户在主会话说（原话）「删了，他核过了」，即 Pengtao Huang 已核完下面这些。原要求：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.5 节和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7）的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
 | 13 | 第 12 条做完、投稿前：在最终要投的 main 提交上打 tag `v1.0` 并推到 GitHub；正文 Code availability 和参考文献 `ThisRepo` 改成「tag v1.0（commit 短号）」，第 4.5 节的 run 换成该提交在 main 上的 run（Lean 有改动才需要换）；第 1 节 Comments 里的 `(tag v1.0)` 这时才算成立 | 作者 | `git ls-remote --tags origin v1.0` 能看到，正文和 Comments 都引用它 |
 
 ## 1. 表单字段（可直接粘贴）
@@ -46,7 +46,7 @@ We give a Lean 4 proof that every weakly reversible mass-action system of defici
 tr -d '\n' < abstract.txt | wc -c; LC_ALL=C grep -n '[^ -~]' abstract.txt || echo ascii-ok
 ```
 
-**Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文致谢里）
+**Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文末尾那段小字里）
 
 ```
 NN pages, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
@@ -154,7 +154,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 1. **第一次投稿必须有背书人。** 找不到背书人就投不了。见第 5 节。
 2. **内容类型页把「本科生或高中生研究」（Undergraduate or high school research）和「很短的文章」（Very short work）列在「通常不收」里。** 同页还写：本科或硕士阶段的研究者投稿前应先咨询导师。本文数学部分是经典推论；12-06 主类改成 cs.LO、加了稳定性推论，把文章定位成形式化工作，「很短的文章」这条的风险比挂 math.DS 低，但本科生那条还在。被拒的话会被退回或转类，不影响以后投稿。
 3. **cs.LO 的审核人可能认为本文偏数学，转到 math.DS。** 同方向的 BitMiracle、Ripple 都挂在 cs.LO 没被转，但不保证。转类不算拒稿；转到 math 后背书要不要重新找，以 arXiv 通知为准。
-4. **AI 使用。** arXiv 要求在文中说明用了生成式 AI。12-06 起本文只在致谢里用两句中性的话写：Claude 写了 Lean 代码、起草了稿件，作者核了什么、对全文负责；标题、摘要、引言、Comments 都不提。这段不能删。12-06 用户定不提 Codex 审稿，所以致谢也不写「只用了 Claude」或「没用别的 AI」，以后改稿别把这句加回去。AI 不能署名；每个署名作者对全部内容负责，包括 AI 写错的。2026-05 TechCrunch 报道 arXiv 会对「让 AI 做全部工作」的作者禁投一年，但 arXiv 官方的 moderation、code of conduct 页面上没找到原文，以官方页面为准。
+4. **AI 使用。** arXiv 要求在文中说明用了生成式 AI。12-06 用户要求删掉致谢一节（原话「这个又是什么鬼，删了」），致谢整节已删，只在正文末尾、参考文献前留两句小字：Lean 代码和初稿是用 Claude 写的，作者核了定义和陈述、证明靠 Lean 内核、对全部内容负责。这两句是 arXiv 规定必须有的，不能再删。上游库的出处都在正文和参考文献里。
 5. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 6. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库 12-06 已公开，这条已满足。
 7. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 8921d6b 的 run 47625153174；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
