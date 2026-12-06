@@ -2,7 +2,7 @@
 
 本文件给投稿人自己看：中文说明，要粘进 arXiv 表单的字段是英文、纯 ASCII。规则都是 2026-12-05 打开 info.arxiv.org 原页面核过的，链接写在每节末尾。注册账号、接受条款、选许可证、点 Submit 都由投稿人自己做；本文件的逐屏步骤停在 Submit 之前。
 
-## 0. 现在能不能投：还差背书人（第 8 条）和投稿前的第 10、13 条
+## 0. 现在能不能投：还差背书人（第 8 条）和投稿前的第 10、13、14 条
 
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
@@ -11,21 +11,22 @@
 | 3 | ~~摘要里那句 CI 的话只有第 1 条做完才能留~~ **已满足**：第 1 条有 run 链接，这句可以留 | — | — |
 | 4 | ~~定作者署名和单位~~ **已完成**：Jiangtao Liu（Jiangxi Agricultural University, Nanchang, China）、Pengtao Huang（Xiamen University, Xiamen, China），不放邮箱。12-06 定为共同第一作者，顺序不变，正文用两人名字上的同一个脚注表示（见第 1 节 Authors 的说明） | 作者 | arXiv 规定不收匿名稿、单位必须是现在真实所属 |
 | 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 8921d6b | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
-| 6 | 每位作者通读全文（第 6.2 节对 crnt-lean 的描述已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
+| 6 | 每位作者通读全文（第 5.3 节对 crnt-lean 的描述（12-06 重写前是第 6.2 节）已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
 | 7 | ~~第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`~~ **已完成**（12-06）：横幅已关 | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到 cs 方向的背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
 | 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
 | 10 | 投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号（12-06 按标题和作者都没搜到），有就把参考文献 `ShahGuo26` 换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
-| 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 6.2 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
-| 12 | ~~硬门槛~~ **已完成**（12-06）：用户在主会话说（原话）「删了，他核过了」，即 Pengtao Huang 已核完下面这些。原要求：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.5 节和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7）的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
-| 13 | 第 12 条做完、投稿前：在最终要投的 main 提交上打 tag `v1.0` 并推到 GitHub；正文 Code availability 和参考文献 `ThisRepo` 改成「tag v1.0（commit 短号）」，第 4.5 节的 run 换成该提交在 main 上的 run（Lean 有改动才需要换）；第 1 节 Comments 里的 `(tag v1.0)` 这时才算成立 | 作者 | `git ls-remote --tags origin v1.0` 能看到，正文和 Comments 都引用它 |
+| 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 5.3 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
+| 12 | ~~硬门槛~~ **已完成**（12-06）：用户在主会话说（原话）「删了，他核过了」，即 Pengtao Huang 已核完下面这些。原要求：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.4 节（重写前是第 4.5 节）和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7（12-06 重写后编号是 Corollary 3.27，数学内容没动））的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
+| 13 | 第 12 条做完、投稿前：在最终要投的 main 提交上打 tag `v1.0` 并推到 GitHub；正文 Code availability 和参考文献 `ThisRepo` 改成「tag v1.0（commit 短号）」，第 4.4 节的 run 换成该提交在 main 上的 run（Lean 有改动才需要换）；第 1 节 Comments 里的 `(tag v1.0)` 这时才算成立 | 作者 | `git ls-remote --tags origin v1.0` 能看到，正文和 Comments 都引用它 |
+| 14 | 12-06 按 BitMiracle arXiv:2610.30808 重写（PR 见 `paper/PLAN-align.md` 同一提交）。Definitions 2.1–2.3、Theorem 1.1/2.5、Corollary 3.27（原 3.7）的数学内容没动；**新写的这些 Pengtao Huang 没看过，请他再看一眼**：第 2.4 节矩阵记号；第 3.1 节亏量零推出复平衡的完整证明（Lemma 3.2–3.10，跟 crnt-lean 的证明）；第 3.2 节新加的 Corollary 3.13；第 3.3–3.4 节复平衡的有界性、紧容器和 Horn–Jackson 论证（Lemma 3.14–3.23，跟 Shah–Guo 的证明）；Proposition 3.26 证明里改成引用这些引理；Table 1 新增的上游行；第 4.3 节「与正文不同之处」「未形式化」两个列表；Figure 1 | 两位作者 | 他看完说没问题 |
 
 ## 1. 表单字段（可直接粘贴）
 
 **Title**
 
 ```
-A machine-checked proof of global convergence for weakly reversible deficiency-zero mass-action systems
+Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems
 ```
 
 **Authors**（12-05 定的：两位作者，按这个顺序，不写学院，不放邮箱。格式按 arXiv：名在前姓在后，单位用编号放括号里，最多写到城市和国家。arXiv 元数据没有共同第一作者的字段，这里照常写；共同一作只靠正文标题页两人名字上的同一个脚注「These authors contributed equally to this work and are joint first authors.」表示）
@@ -34,10 +35,10 @@ A machine-checked proof of global convergence for weakly reversible deficiency-z
 Jiangtao Liu (1), Pengtao Huang (2) ((1) Jiangxi Agricultural University, Nanchang, China, (2) Xiamen University, Xiamen, China)
 ```
 
-**Abstract**（1462 字符，上限 1920；约 215 词；纯 ASCII。12-06 改过：压短；两库 complex balance 只证了 crnt-lean 到 Shah-Guo 一个方向，原来写成「agree」是错的，已改成单向；加了稳定性；不提 AI。以后 Lean 代码改动后 CI 失败，就删掉最后一句里 build 和 axioms 的说法）
+**Abstract**（1694 字符，上限 1920；约 251 词、6 句；纯 ASCII。12-06 晚照 BitMiracle 重写：结论加形式化、出处、亏量零怎么用、Horn-Jackson 怎么收敛、接桥（complex balance 只写 crnt-lean 到 Shah-Guo 一个方向）、新意只在接桥；不提 AI。以后 Lean 代码改动后 CI 失败，就删掉最后一句里 checked by the Lean kernel 的说法）
 
 ```
-We give a Lean 4 proof that every weakly reversible mass-action system of deficiency zero, for all positive rate constants, has exactly one positive equilibrium in each positive stoichiometric compatibility class, that solutions from every positive initial state exist for all forward time and converge to that equilibrium, and that the equilibrium is asymptotically stable relative to its class. Mathematically this follows from known results, formalized in two independent Lean libraries with different definitions: crnt-lean proves that such systems have a positive complex-balanced state, the existence part of the deficiency zero theorem of Horn, Jackson and Feinberg, and the development of Shah and Guo, built on work of BitMiracle AI Lab and OpenAI, proves the global attractor theorem for complex-balanced systems. Our main contribution is a bridge between the two libraries. It identifies each Shah-Guo network with the crnt-lean network that has the same reactions; under this identification weak reversibility, the stoichiometric subspace and the mass-action vector field agree, and complex balance in the sense of crnt-lean implies complex balance in the sense of Shah and Guo. For stability we formalize a Lyapunov argument for complex-balanced systems. The resulting theorems assume only weak reversibility, deficiency zero and positive rates, build from a clean checkout in continuous integration, and depend only on Lean's three standard axioms.
+We give a proof that, for every weakly reversible mass-action system of deficiency zero and every choice of positive rate constants, each positive stoichiometric compatibility class contains exactly one positive equilibrium, every positive trajectory exists for all forward time and converges to it, and this equilibrium is asymptotically stable relative to its class, together with a Lean 4 formalization of these statements. The ingredients are classical: the deficiency zero theorem of Horn, Jackson and Feinberg gives a complex-balanced equilibrium, and the global attractor theorem for complex-balanced systems, formalized by Shah and Guo on top of work of OpenAI and BitMiracle AI Lab, gives convergence. Deficiency zero enters through one linear-algebraic fact: it makes the row space of the stoichiometric matrix equal to that of the incidence matrix, so that a positive kernel vector of the weighted graph Laplacian, which weak reversibility provides, is realized by the monomials of a positive state. The Horn-Jackson function then decreases along trajectories, with derivative zero exactly at the positive equilibria, which are unique in each class, and a bounded-speed descent argument places every cluster point of a persistent trajectory among them. The formal proof connects two independent Lean libraries, crnt-lean and the Shah-Guo development, through a translation of networks that preserves weak reversibility, the stoichiometric subspace and the vector field and carries complex balance from the first library to the second. This connection, not the mathematics, is new; the resulting theorems are checked by the Lean kernel and depend only on Lean's three standard axioms.
 ```
 
 摘要和正文摘要一致，改摘要时两边一起改。粘贴前用下面的命令核长度和 ASCII（只读文件，不编译）：
@@ -49,7 +50,7 @@ tr -d '\n' < abstract.txt | wc -c; LC_ALL=C grep -n '[^ -~]' abstract.txt || ech
 **Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文末尾那段小字里）
 
 ```
-NN pages, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
+NN pages, 1 figure, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
 ```
 
 **MSC-class**（没变）
@@ -158,7 +159,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 5. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 6. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库 12-06 已公开，这条已满足。
 7. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 8921d6b 的 run 47625153174；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
-8. **对 crnt-lean 的描述可能有争议。** 第 6.2 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，已在 7386777 上逐条核过、正文写了文件和行号；要不要再写信请作者确认见第 0 节第 11 条。
+8. **对 crnt-lean 的描述可能有争议。** 第 5.3 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，已在 7386777 上逐条核过、正文写了文件和行号；要不要再写信请作者确认见第 0 节第 11 条。
 9. **许可证一旦选定不能改。**
 
 来源：info.arxiv.org/help/policies/content-types.html，info.arxiv.org/help/moderation/index.html，info.arxiv.org/help/policies/format_requirements.html，blog.arxiv.org/2026/10/01/updated-rate-limit-policy/，info.arxiv.org/help/license/index.html
