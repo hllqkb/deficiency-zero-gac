@@ -600,11 +600,11 @@ in total and then without comments and blank lines.
   \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}.
 \item \lean{lean/DZGAC/Stability.lean} (245 lines; 164 without comments):
   Proposition~\ref{prop:cb-stability}. Its declarations are placed in the namespace \lean{GAC}, next to
-  the upstream notion \lean{GAC.IsComplexBalanced}, but are written for this project; three short proofs
+  the upstream notion \lean{GAC.\allowbreak IsComplexBalanced}, but are written for this project; three short proofs
   in it follow upstream proofs closely, and each says which one in its documentation.
 \item \lean{lean/DZGAC/StabilityDZ.lean} (55 lines; 22 without comments): Corollary~\ref{cor:stability},
   with the same first step as the main theorem followed by
-  \lean{GAC.IsComplexBalanced.asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}.
+  \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}.
 \item \lean{lean/DZGAC/Examples.lean} (87 lines; 55 without comments): Example~\ref{ex:cycle}.
 \end{itemize}
 Together these are 608 lines, 347 without comments and blank lines. The file
@@ -631,9 +631,9 @@ Lemma~\ref{lem:bridge}(a) & \lean{DZGAC.weaklyReversible\_\allowbreak toCRNT\_\a
 Lemma~\ref{lem:bridge}(b) & \lean{DZGAC.stoichSubspace\_\allowbreak toCRNT}, \lean{DZGAC.complexes\_\allowbreak toCRNT\_\allowbreak subset} (partly; see Section~\ref{sec:bridge}) & this work \\
 Lemma~\ref{lem:bridge}(c) & \lean{DZGAC.massActionVectorField\_\allowbreak toCRNT} & this work \\
 Lemma~\ref{lem:bridge}(d) & \lean{DZGAC.isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} & this work \\
-Proposition~\ref{prop:cb-stability}(a) & \lean{GAC.IsComplexBalanced.of\_\allowbreak equilibrium} & this work \\
-Proposition~\ref{prop:cb-stability}(b) & \lean{GAC.IsComplexBalanced.lyapunov\_\allowbreak stable} & this work \\
-Proposition~\ref{prop:cb-stability}(c) & \lean{GAC.IsComplexBalanced.asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} (second part) & this work \\
+Proposition~\ref{prop:cb-stability}(a) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak of\_\allowbreak equilibrium} & this work \\
+Proposition~\ref{prop:cb-stability}(b) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak lyapunov\_\allowbreak stable} & this work \\
+Proposition~\ref{prop:cb-stability}(c) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} (second part) & this work \\
 Corollary~\ref{cor:stability} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} & this work \\
 Example~\ref{ex:cycle} & \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability}, \lean{cycle\_\allowbreak weaklyReversible}, \lean{cycle\_\allowbreak deficiencyZero} & this work \\
 Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} & not formalized & \\
@@ -659,11 +659,11 @@ error, found no \lean{sorry} in this package, and printed exactly
 the four declarations of \lean{lean/DZGAC/Stability.lean} (\lean{of\_\allowbreak equilibrium},
 \lean{lyapunov\_\allowbreak stable}, \lean{lyapunov\_\allowbreak stable\_\allowbreak in\_\allowbreak class} and
 \lean{asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}, each in the namespace
-\lean{GAC.IsComplexBalanced}), the example theorems
+\lean{GAC.\allowbreak IsComplexBalanced}), the example theorems
 \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability} and
 \lean{DZGAC.Examples.cycle\_\allowbreak deficiencyZero}, and the upstream theorems
 \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
-and \lean{CRNT.Network.deficiencyZeroTheorem}. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
+and \lean{CRNT.\allowbreak Network.\allowbreak deficiencyZeroTheorem}. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
 main theorem and the corollary also covers the upstream results their proofs use, including
 \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced}. The workflow checks out the repository afresh
 and restores previously built dependencies from a cache keyed by the lakefile and the toolchain; the
