@@ -1,14 +1,12 @@
-% A machine-checked proof of global convergence for weakly reversible
-% deficiency-zero mass-action systems.
+% Global convergence of weakly reversible deficiency zero mass action systems.
 %
 % Compile with pdflatex (arXiv: "compiler": "pdflatex"). No BibTeX run is needed.
 % CI (.github/workflows/paper.yml) builds the PDF and the arXiv source tarball.
 %
 % BEFORE SUBMITTING (see paper/ARXIV.md for the full checklist):
 %  - Every \TODO must be gone. CI prints the remaining count in the job summary.
-%  - Set \draftbannerfalse only after the Lean CI run on main passes with the main
-%    theorem and the stability corollary in lean/Audit.lean, the run link is filled in
-%    Section 4, and P. Huang has finished the review described in Section 4.5.
+%  - The draft banner stays off only while the Lean CI run on main passes with every
+%    declaration of lean/Audit.lean and the run link in Section 4.4 is current.
 %  - Every author must read every sentence. arXiv holds each author responsible for
 %    all content, however it was produced.
 
@@ -22,8 +20,11 @@
 \usepackage{fancyvrb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{enumitem}
 \usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage[a4paper,margin=1in]{geometry}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
@@ -48,6 +49,7 @@
 \newcommand{\Rpos}{\mathbb{R}^{d}_{>0}}
 \newcommand{\C}{\mathcal{C}}
 \newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\leanpath}[1]{\nolinkurl{#1}}  % file paths: breakable (xurl)
 
 % Unicode in Lean listings (pdflatex).
 \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
@@ -65,11 +67,13 @@
 \newunicodechar{≥}{\ensuremath{\ge}}
 \newunicodechar{κ}{\ensuremath{\kappa}}
 \newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
 \newunicodechar{η}{\ensuremath{\eta}}
 \newunicodechar{∑}{\ensuremath{\Sigma}}
 \newunicodechar{₀}{\ensuremath{_0}}
 \newunicodechar{⟨}{\ensuremath{\langle}}
 \newunicodechar{⟩}{\ensuremath{\rangle}}
+\newunicodechar{‖}{\ensuremath{\|}}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -82,15 +86,16 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
+\setlength{\LTcapwidth}{\linewidth}
 \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{fontsize=\small,frame=single,framesep=6pt}
 
 \hypersetup{
-  pdftitle={A machine-checked proof of global convergence for weakly reversible deficiency-zero mass-action systems},
+  pdftitle={Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems},
   pdfauthor={Jiangtao Liu, Pengtao Huang},
   pdfkeywords={deficiency zero theorem, global attractor conjecture, mass-action kinetics, complex balance, Lean, formal verification}
 }
 
-\title{A machine-checked proof of global convergence for weakly reversible deficiency-zero mass-action systems}
+\title{Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems}
 \author{Jiangtao Liu\thanks{These authors contributed equally to this work and are joint first authors.}\\
   Jiangxi Agricultural University, Nanchang, China
   \and Pengtao Huang\footnotemark[1]\\ Xiamen University, Xiamen, China}
@@ -103,29 +108,32 @@
 \ifdraftbanner
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
-\textbf{Draft, not yet submitted.} Before submission, P.~Huang completes the review of the definitions
-and of the manuscript described in the Acknowledgements, including the statement of
-Corollary~\ref{cor:stability}. The Lean claims are backed by the continuous-integration run cited in
-Section~\ref{sec:verification}.}}
+\textbf{Draft, not yet submitted.} The Lean claims are backed by the continuous-integration run
+cited in Section~\ref{sec:verification}.}}
 \end{center}
 \fi
 
 \begin{abstract}
-We give a Lean~4 proof that every weakly reversible mass-action system of deficiency zero, for all
-positive rate constants, has exactly one positive equilibrium in each positive stoichiometric
-compatibility class, that solutions from every positive initial state exist for all forward time and
-converge to that equilibrium, and that the equilibrium is asymptotically stable relative to its class.
-Mathematically this follows from known results, formalized in two independent Lean libraries with
-different definitions: crnt-lean proves that such systems have a positive complex-balanced state, the
-existence part of the deficiency zero theorem of Horn, Jackson and Feinberg, and the development of Shah
-and Guo, built on work of BitMiracle AI Lab and OpenAI, proves the global attractor theorem for
-complex-balanced systems. Our main contribution is a bridge between the two libraries. It identifies each
-Shah--Guo network with the crnt-lean network that has the same reactions; under this identification weak
-reversibility, the stoichiometric subspace and the mass-action vector field agree, and complex balance in
-the sense of crnt-lean implies complex balance in the sense of Shah and Guo. For stability we formalize a
-Lyapunov argument for complex-balanced systems. The resulting theorems assume only weak reversibility,
-deficiency zero and positive rates, build from a clean checkout in continuous integration, and depend
-only on Lean's three standard axioms.
+We give a proof that, for every weakly reversible mass-action system of deficiency zero and every
+choice of positive rate constants, the stoichiometric compatibility class of each positive initial state
+contains exactly one positive equilibrium, a solution from that state exists for all forward time, every
+such solution converges to the equilibrium, and the equilibrium is asymptotically stable relative to its
+class, together with a Lean~4 formalization of these statements. The deficiency zero
+theorem of Horn, Jackson and Feinberg gives a complex-balanced equilibrium, and the global attractor
+theorem for complex-balanced systems, in the machine-checked form of Shah and Guo built on work of
+OpenAI and BitMiracle AI Lab, gives convergence.
+Deficiency zero enters through one linear-algebraic fact: it makes the row space of the stoichiometric
+matrix equal to that of the incidence matrix, so that a positive kernel vector of the weighted graph
+Laplacian, given by weak reversibility, is realized after rescaling on each linkage class by the
+monomials of a positive state. The
+Horn--Jackson function then decreases along trajectories and is stationary exactly at the positive
+equilibria, which are unique in each class, and a bounded-speed descent argument places every cluster
+point of a persistent trajectory among them. The formal proof connects two independent Lean libraries,
+crnt-lean and the Shah--Guo development, through a translation of networks that preserves weak
+reversibility, the stoichiometric subspace and the vector field, and carries a positive complex-balanced
+state from the first to the second. Only this connection is new: the mathematics is known, and crnt-lean
+contains the ingredients of the same conclusions in its own setting. The resulting
+theorems are checked by the Lean kernel and depend only on Lean's three standard axioms.
 \end{abstract}
 
 \noindent\textit{2020 Mathematics Subject Classification.} Primary 34D23; Secondary 37N25, 92C45, 80A30, 68V20.\\
@@ -163,18 +171,12 @@ and Craciun proposed a proof of the general case \cite{Craciun15}. Three Lean de
 2026 give a machine-checked route to the conjecture: OpenAI proved boundedness and persistence of
 weakly reversible mass-action systems \cite{OpenAIPersistence}, BitMiracle AI Lab derived global
 convergence for detailed-balanced systems \cite{BitMiracle26}, and Shah and Guo extended this to all
-complex-balanced systems \cite{ShahGuo26}. The \texttt{crnt-lean} library \cite{CRNTLean} contains a
-second formal global attractor theorem, in a flow-based form that we compare with ours in
-Section~\ref{sec:prior}.
+complex-balanced systems \cite{ShahGuo26}.
 
 Given the global attractor theorem for complex-balanced systems, global convergence for weakly
-reversible deficiency-zero systems is immediate, and the deduction is well known: OpenAI's paper states
-it in Remark~3.5 of \cite{OpenAIPersistence}, citing Feinberg's lectures \cite[Corollary~5.10]{Feinberg79}.
-We do not claim new mathematics. What was missing is a single formal statement. The existence half of
-the deficiency zero theorem is formalized in the \texttt{crnt-lean} library \cite{CRNTLean}, and the
-global attractor theorem in Shah and Guo's development \cite{ShahGuo26}; the two libraries were
-written independently and represent networks, rate constants and complex balance differently.
-This paper connects them.
+reversible deficiency-zero systems follows at once, and the deduction is well known: OpenAI's paper
+states it in Remark~3.5 of \cite{OpenAIPersistence}, citing Feinberg's lectures
+\cite[Corollary~5.10]{Feinberg79}. The result we prove is the following.
 
 \begin{theorem}[Main theorem]\label{thm:main}
 Let $N$ be a finite mass-action reaction network on $d$ species that is weakly reversible and has
@@ -187,48 +189,81 @@ $x_0 \in \Rpos$:
 \end{enumerate}
 \end{theorem}
 
-The hypotheses are structural: weak reversibility and deficiency zero depend only on the reaction
-graph, and no complex-balanced state needs to be supplied. Section~\ref{sec:statement} states the
-theorem precisely, in the conventions of the Lean statement.
+The hypotheses are structural: weak reversibility and deficiency zero depend only on the network, that
+is, on its complexes and reactions, and not on the rate constants, and no complex-balanced state needs
+to be supplied. Section~\ref{sec:statement} states the
+theorem precisely, in the conventions of the Lean statement, and Corollary~\ref{cor:stability} adds
+that the equilibrium is asymptotically stable relative to its class.
 
 \paragraph{Contributions.}
 \begin{enumerate}[label=(\arabic*),leftmargin=2em]
-\item A Lean theorem stating Theorem~\ref{thm:main}, with the hypotheses above and nothing else
-  (Section~\ref{sec:formal}).
-\item A bridge between \texttt{crnt-lean} and the Shah--Guo development: a translation of networks and
-  rate constants, proofs that the two libraries' notions of weak reversibility, mass-action vector field
-  and stoichiometric subspace agree under it, and a proof that a state that is complex balanced in the
-  sense of \texttt{crnt-lean} is complex balanced in the sense of Shah and Guo (Section~\ref{sec:bridge}).
-  The last statement goes in one direction, the one the proof needs. The bridge is not specific to
-  deficiency zero: any result of \texttt{crnt-lean} that produces a complex-balanced state can be passed
-  to the global attractor theorem the same way.
-\item A Lean proof that every positive equilibrium of a complex-balanced system is Lyapunov stable and
-  asymptotically stable relative to its class, and through the bridge the same for weakly reversible
-  deficiency-zero systems (Corollary~\ref{cor:stability}). Together with Theorem~\ref{thm:main} this
-  covers the conclusions of the classical deficiency zero theorem for weakly reversible networks.
-\item Worked examples, including a weakly reversible deficiency-zero network about which the global
-  attractor statements already in \texttt{crnt-lean} say nothing (Section~\ref{sec:examples}).
+\item A Lean~4 theorem \cite{Lean4,Mathlib} that states Theorem~\ref{thm:main} with the hypotheses
+  above and nothing else, obtained by connecting \texttt{crnt-lean} and the Shah--Guo development
+  through a bridge (Section~\ref{sec:bridge}): a translation of Shah--Guo networks and rate constants
+  into \texttt{crnt-lean}, proofs that the two libraries' notions of weak reversibility, mass-action
+  vector field and stoichiometric subspace agree under it, and a proof that a positive state at which
+  the translated network is complex balanced in the sense of \texttt{crnt-lean} is complex balanced in
+  the sense of Shah and Guo. The last statement goes in one direction, the one the proof needs. The
+  bridge is not specific to deficiency zero: any result of \texttt{crnt-lean} that produces a positive
+  complex-balanced state of the translated network at the given rates can be passed to the global
+  attractor theorem the same way.
+\item Lean proofs that every positive equilibrium of a complex-balanced system is Lyapunov stable with
+  respect to all positive initial states and asymptotically stable relative to its class, and, through
+  the bridge, Corollary~\ref{cor:stability}; and an application of the main theorem to a cycle with
+  arbitrary rate constants. The formal statements quantify over all global forward solutions.
+\item A complete written proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:stability}, assembled
+  into one chain in which every numbered step is matched with Lean declarations (Table~\ref{tab:corr}),
+  which in a few cases cover it only in part or inside a larger proof. The deficiency zero step (Section~\ref{sec:step-cb}) follows the formal
+  proof in \texttt{crnt-lean} \cite{CRNTLean}, and the convergence steps (Sections~\ref{sec:step-persist}
+  and~\ref{sec:step-hj}) follow the formal proof of Shah and Guo \cite{ShahGuo26}. The boundedness and
+  persistence theorem of OpenAI \cite{OpenAIPersistence} is the one ingredient we state without proof.
+  None of these arguments is new; the point is to have them in one place, in the notation of the formal
+  statement. Section~\ref{sec:formal} gives the correspondence with the paper and the reproducible
+  build.
 \end{enumerate}
 
-\paragraph{Scope of the claim.}
+\paragraph{Relation to previous work.}
+Existence and uniqueness of a positive equilibrium in each class and its local asymptotic stability are
+the classical deficiency zero theorem \cite{HJ72,Horn72,Feinberg72,Feinberg87}, and global convergence
+is covered by Craciun's proposed proof of the global attractor conjecture \cite[Section~8]{Craciun15}.
+We do not claim new mathematics. Nor are the conclusions new in formal mathematics: \texttt{crnt-lean}
+contains, in its own representation of networks, the deficiency zero theorem, existence of a global
+forward solution from every positive state of a complex-balanced system, convergence of every global
+forward solution from a positive state to the equilibrium of its class, and uniqueness of the positive
+equilibrium in each class. Combining these gives the conclusions of Theorem~\ref{thm:main} for weakly
+reversible deficiency-zero networks, although we did not find the combination stated as one theorem
+(Section~\ref{sec:prior}). The Shah--Guo development proves the global attractor theorem for
+complex-balanced systems in the representation of OpenAI and BitMiracle, by a different route. What this
+paper adds is the bridge, and with it the deficiency-zero statement in that representation, whose
+convergence part rests on the Shah--Guo proof rather than on that of \texttt{crnt-lean}.
+
+\paragraph{Status of the upstream results.}
 A machine-checked proof is as trustworthy as Lean's kernel and the faithfulness of the definitions in
 its statement. The proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:stability} depend on the
 upstream formalization of boundedness and persistence \cite{OpenAIPersistence}. Read literally, that
-upstream theorem settles the boundedness and persistence conjectures for weakly reversible mass-action systems. As far as we know it has not appeared
-in a refereed venue; Shah and Guo likewise report that they checked its statement but did not review its
-proof beyond the kernel check \cite[Section~5]{ShahGuo26}. We have checked that the upstream statements
-we use say what we need, and we rely on the kernel for their proofs.
+upstream theorem settles the boundedness and persistence conjectures for weakly reversible mass-action
+systems. As far as we know it has not appeared in a refereed venue; Shah and Guo likewise report that
+they checked its statement but did not review its proof beyond the kernel check
+\cite[Section~5]{ShahGuo26}. We have checked that the upstream statements we use say what we need, and
+we rely on the kernel for their proofs.
 
-\paragraph{Organization.}
-Section~\ref{sec:statement} fixes definitions and states the main theorem. Section~\ref{sec:proof}
-proves it from the two upstream theorems and the bridge, and derives the stability corollary.
-Section~\ref{sec:formal} describes the Lean
-development and its verification, with a table matching the numbered results here to Lean declarations.
-Section~\ref{sec:examples} gives examples, and Section~\ref{sec:discussion} discusses prior formalizations
-and limitations.
+\paragraph{Proof strategy and organization.}
+Section~\ref{sec:statement} fixes definitions and notation and states the main theorem precisely.
+Section~\ref{sec:proof} proves it in four steps (Figure~\ref{fig:proof}). Step~1
+(Section~\ref{sec:step-cb}) produces a positive complex-balanced state from weak reversibility and
+deficiency zero; deficiency zero enters only here, through the equality of two row spaces. Step~2
+(Section~\ref{sec:bridge}) carries the hypotheses and this state between the two libraries' notions of
+network. Step~3 (Section~\ref{sec:step-persist}) uses complex balance to recover weak reversibility and
+the persistence theorem to confine all trajectories from $x_0$ to a compact subset of the positive
+orthant. Step~4 (Section~\ref{sec:step-hj}) is the Horn--Jackson argument: it identifies the positive
+equilibria, proves uniqueness in each class, and shows that every cluster point of a trajectory is the
+equilibrium. Section~\ref{sec:completion} assembles the proof, and Section~\ref{sec:stability} proves
+stability. Section~\ref{sec:formal} records the formal statements, their correspondence with the paper,
+and the verification. Section~\ref{sec:discussion} gives examples and discusses the hypotheses, prior
+formalizations and limitations.
 
 % ===========================================================================
-\section{Definitions and statement}\label{sec:statement}
+\section{Mass Action Systems, Deficiency and Complex Balance}\label{sec:statement}
 % ===========================================================================
 
 \subsection{Networks}
@@ -257,6 +292,8 @@ target. A listed complex that occurs in no reaction would add one complex and on
 leave $\delta$ unchanged; the Lean statement computes $\delta$ from the complexes that occur in
 reactions, as in Definition~\ref{def:network}(a).
 
+\subsection{Kinetics and complex balance}
+
 \begin{definition}\label{def:kinetics}
 Let $\kappa \in \R^{E}$ with $\kappa_e > 0$ for all $e$. The \emph{mass-action vector field} is
 \[
@@ -269,6 +306,8 @@ The system is \emph{complex balanced at} $c \in \Rpos$ if for every $\eta \in \N
 that is, at $c$ the total flux into each complex equals the total flux out of it. For
 $\eta \notin \C$ both sides are empty sums.
 \end{definition}
+
+\subsection{Solutions}
 
 \begin{definition}\label{def:solution}
 Let $x_0 \in \R^d$. A \emph{global forward solution} starting at $x_0$ is a map $x : \R \to \R^d$ with
@@ -291,6 +330,47 @@ the linkage classes unchanged or removes a complex that forms a linkage class by
 weak reversibility are unchanged. Theorem~\ref{thm:main} therefore holds for such networks too. This
 reduction is not part of the Lean development.
 \end{remark}
+
+\subsection{Matrices and notation}\label{sec:matrices}
+
+Section~\ref{sec:step-cb} works with a finite family of reactions $(y_r \to y'_r)_{r \in \mathcal{R}}$:
+$\mathcal{R}$ is a finite index set, and each $r \in \mathcal{R}$ has a \emph{source} $y_r \in \N^d$ and a
+\emph{target} $y'_r \in \N^d$. Distinct indices may carry the same pair (parallel reactions), and
+$y_r = y'_r$ is allowed (trivial reactions), as in \texttt{crnt-lean}. A network of
+Definition~\ref{def:network} is the case $\mathcal{R} = E$. The complexes $\C$, the numbers $n$, $\ell$ and
+$s$, the subspace $S$ and the deficiency $\delta = n - \ell - s$ are given by
+Definition~\ref{def:network}(a)--(d) with $E$ replaced by $\mathcal{R}$. The family is \emph{weakly
+reversible} if for every $r$ there is a directed path of reactions of the family, possibly of length zero,
+from $y'_r$ to $y_r$; for a network of Definition~\ref{def:network} this is
+Definition~\ref{def:network}(e), because $y_e \neq y'_e$. For $\kappa \in \R^{\mathcal{R}}$ with all
+$\kappa_r > 0$, the family is \emph{complex balanced} at $c$ if \eqref{eq:cb} holds for every
+$\eta \in \C$, with the sums taken over $r \in \mathcal{R}$.
+
+For a finite set $I$, $\R^I$ denotes the real vectors indexed by $I$, with unit vectors $e_i$, and
+$\R^{I \times J}$ the real matrices with rows indexed by $I$ and columns by $J$. We write $[P]$ for $1$ if
+the statement $P$ holds and $0$ otherwise, $\langle u, v \rangle = \sum_i u_i v_i$ on $\R^d$, and $M^\top$
+for the transpose of $M$. The \emph{row space} of $M$ is the range of $M^\top$; its dimension is
+$\operatorname{rank} M^\top = \operatorname{rank} M$.
+\begin{itemize}[leftmargin=1.5em]
+\item The \emph{complex matrix} $Y \in \R^{d \times \C}$ has entries $Y_{i\eta} = \eta_i$: its column
+  $\eta$ is the complex $\eta$.
+\item The \emph{incidence matrix} $\partial \in \R^{\C \times \mathcal{R}}$ has entries
+  $\partial_{\eta r} = [y'_r = \eta] - [y_r = \eta]$: its column $r$ is $e_{y'_r} - e_{y_r}$, which is
+  zero for a trivial reaction.
+\item The \emph{stoichiometric matrix} is $\Gamma = Y \partial \in \R^{d \times \mathcal{R}}$: its
+  column $r$ is $y'_r - y_r$.
+\item The \emph{kinetic matrix} $A_\kappa \in \R^{\C \times \C}$ acts by
+  \[
+    (A_\kappa v)_\eta = \sum_{r \in \mathcal{R}} \kappa_r\, v_{y_r} \bigl([y'_r = \eta] - [y_r = \eta]\bigr),
+    \qquad v \in \R^{\C},\ \eta \in \C,
+  \]
+  and has entries $a_{\eta\zeta} = (A_\kappa e_\zeta)_\eta$. Up to sign and transposition it is the
+  Laplacian of the reaction graph on $\C$ with edge weights $\kappa$.
+\item The \emph{monomial vector} of $x \in \R^d$ is $\Psi(x) = (x^\eta)_{\eta \in \C} \in \R^{\C}$.
+\item The functions $\exp$ and $\log$ act componentwise: $\exp p = (e^{p_1}, \dots, e^{p_d})$ for
+  $p \in \R^d$, and $\log$ is applied to vectors with positive entries in $\R^d$ or $\R^{\C}$. For
+  $\eta \in \N^d$ we have $(\exp p)^\eta = e^{\langle \eta, p \rangle}$.
+\end{itemize}
 
 \subsection{The main theorem}
 
@@ -317,84 +397,307 @@ deficiency zero''. (5) Stability of $\bar x$ is stated separately, in Corollary~
 The Lean statement is reproduced in Section~\ref{sec:formal-statement}.
 
 % ===========================================================================
-\section{Proof}\label{sec:proof}
+\section{Proof of the Main Theorem}\label{sec:proof}
 % ===========================================================================
 
-The proof has three steps: deficiency zero gives a complex-balanced state, a result proved in
-\texttt{crnt-lean} for its own notion of network (Section~\ref{sec:step-cb}); the complex-balanced
-global attractor theorem gives the conclusions (Section~\ref{sec:step-gac}); and a translation between
-the two notions of network carries the hypotheses of the first step and its output to the second
-(Section~\ref{sec:bridge}). Section~\ref{sec:stability} derives stability of the equilibrium.
+We prove Theorem~\ref{thm:main-precise} in four steps, shown in Figure~\ref{fig:proof}. Steps~1 and~2
+produce a positive state at which $N$ is complex balanced; this is where weak reversibility and
+deficiency zero are used, and no dynamics is involved. Steps~3 and~4 prove the global attractor theorem
+for complex-balanced systems (Theorem~\ref{thm:shahguo}); they use neither deficiency zero nor weak
+reversibility as a hypothesis. Step~1 is formalized in \texttt{crnt-lean}, which has its own notion of a
+reaction network, and Steps~3 and~4 in the Shah--Guo development, which uses
+Definition~\ref{def:network}; Step~2 translates between the two.
 
-\subsection{Step 1: deficiency zero gives complex balance}\label{sec:step-cb}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=flush center, text width=0.56\linewidth, inner sep=4pt,
+    font=\small},
+  sbox/.style={draw, rounded corners=2pt, align=flush center, text width=0.40\linewidth,
+    inner sep=4pt, font=\small},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={right, font=\footnotesize, xshift=1mm},
+  node distance=8mm]
+\node[box] (h) {$N$ weakly reversible, $\delta = 0$, $\kappa_e > 0$ for all $e \in E$
+  (Definition~\ref{def:network})};
+\node[box, below=of h] (a) {$\iota N$ weakly reversible with deficiency zero, in the sense of
+  \texttt{crnt-lean}};
+\node[box, below=of a] (b) {$\iota N$ complex balanced at some $c \in \Rpos$, in the sense of
+  \texttt{crnt-lean}};
+\node[box, below=of b] (c) {$N$ complex balanced at $c$ (Definition~\ref{def:kinetics})};
+\node[sbox, below=13mm of c, xshift=-0.23\linewidth] (d) {Theorem~\ref{thm:main-precise}: one
+  positive equilibrium $\bar x$ in each class, global existence, convergence to $\bar x$};
+\node[sbox, below=13mm of c, xshift=0.23\linewidth] (e) {Corollary~\ref{cor:stability}: every positive
+  equilibrium is asymptotically stable relative to its class};
+\draw[arr] (h) -- node[lab] {Step 2: Lemma~\ref{lem:bridge}(a), (b)} (a);
+\draw[arr] (a) -- node[lab] {Step 1: Theorem~\ref{thm:dz-cb} (\texttt{crnt-lean})} (b);
+\draw[arr] (b) -- node[lab] {Step 2: Lemma~\ref{lem:bridge}(d)} (c);
+\draw[arr] (c.south) -- node[above left, font=\footnotesize] {Steps 3--4: Theorem~\ref{thm:shahguo}} (d.north);
+\draw[arr] (c.south) -- node[above right, font=\footnotesize] {Proposition~\ref{prop:cb-stability}} (e.north);
+\end{tikzpicture}
+\caption{Structure of the proof. Each arrow is labelled with the result that justifies it;
+Table~\ref{tab:corr} gives the Lean declarations for each result. The translation $\iota$ is
+Definition~\ref{def:translation}. Proposition~\ref{prop:cb-stability} uses the complex-balanced state $c$
+and Theorem~\ref{thm:shahguo}.}
+\label{fig:proof}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Step 1: deficiency zero gives a complex-balanced state}\label{sec:step-cb}
+% ---------------------------------------------------------------------------
+
+The existence of a complex-balanced state for weakly reversible networks of deficiency zero is due to
+Horn \cite{Horn72} and Feinberg \cite{Feinberg72}, building on Horn and Jackson \cite{HJ72}; see also
+\cite{Feinberg87}. The proof below follows the formal proof in \texttt{crnt-lean} \cite{CRNTLean}, and
+Section~\ref{sec:formal} lists the Lean declarations behind each numbered statement. Since
+\texttt{crnt-lean} allows parallel and trivial reactions, we state the theorem for the reaction families
+of Section~\ref{sec:matrices}; a network of Definition~\ref{def:network} is the case $\mathcal{R} = E$.
 
 \begin{theorem}[Horn \cite{Horn72}, Feinberg \cite{Feinberg72}]\label{thm:dz-cb}
-If a network is weakly reversible and has deficiency zero, then for every choice of positive rate
-constants $\kappa$ there is $c \in \Rpos$ at which the system is complex balanced.
+Let $(y_r \to y'_r)_{r \in \mathcal{R}}$ be a finite family of reactions that is weakly reversible and has
+deficiency zero, and let $\kappa \in \R^{\mathcal{R}}$ with $\kappa_r > 0$ for every $r$. Then there is
+$c \in \Rpos$ at which the family is complex balanced:
+\[
+  \sum_{r :\, y'_r = \eta} \kappa_r\, c^{y_r} \;=\; \sum_{r :\, y_r = \eta} \kappa_r\, c^{y_r}
+  \qquad \text{for every } \eta \in \C .
+\]
 \end{theorem}
 
-\begin{proof}[Sketch, following \texttt{crnt-lean}]
-Let $A_\kappa$ be the Laplacian of the reaction graph on $\C$ weighted by $\kappa$. Weak reversibility
-makes every linkage class strongly connected, and then $\ker A_\kappa$ contains a vector $b$ with
-$b_\eta > 0$ for every $\eta \in \C$. A state $c = \exp(p)$ is complex balanced if and only if
-$(c^\eta)_{\eta}$ is a positive multiple of $b$ on each linkage class, which amounts to the linear
-system $\langle y'_e - y_e, p\rangle = \log b_{y'_e} - \log b_{y_e}$ for all $e$. The right-hand side
-lies in the row space of the incidence matrix; the left-hand side ranges over the row space of the
-stoichiometric matrix, which is contained in it. The dimensions of these row spaces are $n - \ell$ and
-$s$, so $\delta = 0$ makes them equal and the system solvable.
+The proof has two halves. Weak reversibility gives a vector $b$ with positive entries in the kernel of
+$A_\kappa$ (Lemmas~\ref{lem:dz-kinetic}--\ref{lem:dz-positive-kernel}). Deficiency zero makes the row
+spaces of $\Gamma$ and $\partial$ equal (Lemmas~\ref{lem:dz-incidence} and~\ref{lem:dz-rows}), and this
+lets us write a rescaling of $b$, constant on each linkage class, as $\Psi(c)$ (proof of
+Theorem~\ref{thm:dz-cb}); Lemma~\ref{lem:dz-scaling} keeps the rescaled vector in the kernel. Lemma~\ref{lem:dz-cb-kernel}
+turns $A_\kappa \Psi(c) = 0$ into complex balance. Throughout, the family and $\kappa$ are fixed, and
+$a_{\eta\zeta}$ denote the entries of $A_\kappa$.
+
+\begin{lemma}\label{lem:dz-cb-kernel}
+For $x \in \R^d$ and $\eta \in \C$,
+\[
+  (A_\kappa \Psi(x))_\eta = \sum_{r :\, y'_r = \eta} \kappa_r\, x^{y_r} - \sum_{r :\, y_r = \eta} \kappa_r\, x^{y_r}.
+\]
+Hence $x$ satisfies the complex-balance equations at every $\eta \in \C$ if and only if
+$A_\kappa \Psi(x) = 0$.
+\end{lemma}
+
+\begin{proof}
+By the definitions of $A_\kappa$ and $\Psi$,
+$(A_\kappa \Psi(x))_\eta = \sum_r \kappa_r x^{y_r} [y'_r = \eta] - \sum_r \kappa_r x^{y_r} [y_r = \eta]$,
+and these two sums are the two sums in the formula. The vector $A_\kappa \Psi(x)$ is zero exactly when
+each of its entries is zero, which gives the second claim.
 \end{proof}
 
-In \texttt{crnt-lean} at commit \lean{7386777} this is the theorem
-\begin{Verbatim}
-theorem exists_isComplexBalanced (N : Network S) (hwr : N.WeaklyReversible)
-    (hδ : N.DeficiencyZero) (κ : RateConstants N) :
-    ∃ x : Concentration S, x.Positive ∧ N.IsComplexBalanced κ x
-\end{Verbatim}
-in the namespace \lean{CRNT.Network}, file \lean{CRNT/Theorems/DeficiencyZero/Existence.lean}. A
-\texttt{crnt-lean} network \lean{N : Network S} on a finite species type \lean{S} is a finite index type
-of reactions with a source and a target complex for each index; parallel and trivial reactions are
-allowed. \lean{N.WeaklyReversible} asks for a path, possibly of length zero, from the target of each
-reaction back to its source, \lean{N.DeficiencyZero} is $n - \ell - s = 0$ computed in $\mathbb{Z}$ with
-$n$ counting the sources and targets of reactions, \lean{RateConstants N} bundles the rate constants with
-their positivity, and \lean{N.IsComplexBalanced} is \eqref{eq:cb} required for the complexes of
-\lean{N} only.
+\begin{lemma}\label{lem:dz-kinetic}
+\begin{enumerate}[label=(\alph*)]
+\item $\sum_{\eta \in \C} (A_\kappa v)_\eta = 0$ for every $v \in \R^{\C}$. In particular
+  $\sum_{\eta \in \C} a_{\eta\zeta} = 0$ for every $\zeta \in \C$.
+\item $a_{\eta\zeta} \ge 0$ for $\eta \neq \zeta$, and $a_{\eta\eta} \ge -\sum_{r \in \mathcal{R}} \kappa_r$.
+\item If $\eta$ and $\zeta$ lie in different linkage classes, then $a_{\eta\zeta} = 0$.
+\end{enumerate}
+\end{lemma}
 
-\subsection{Step 2: the complex-balanced global attractor theorem}\label{sec:step-gac}
+\begin{proof}
+(a) Interchanging the sums,
+$\sum_\eta (A_\kappa v)_\eta = \sum_r \kappa_r v_{y_r} \sum_{\eta \in \C} ([y'_r = \eta] - [y_r = \eta])$.
+Each inner sum is $1 - 1 = 0$, because $y_r$ and $y'_r$ belong to $\C$. For $v = e_\zeta$ the left side
+is $\sum_\eta a_{\eta\zeta}$.
 
-\begin{theorem}[Shah--Guo \cite{ShahGuo26}]\label{thm:shahguo}
-Let $N$ be a reaction network, let $\kappa_e > 0$ for all $e \in E$, and suppose the system is complex
-balanced at some $c \in \Rpos$. Then for every $x_0 \in \Rpos$ the conclusions (a)--(d) of
-Theorem~\ref{thm:main-precise} hold for $N$ and $\kappa$.
-\end{theorem}
+(b) By definition,
+\[
+  a_{\eta\zeta} = (A_\kappa e_\zeta)_\eta = \sum_r \kappa_r [y_r = \zeta] \bigl([y'_r = \eta] - [\zeta = \eta]\bigr).
+\]
+For $\eta \neq \zeta$ this equals $\sum_{r :\, y_r = \zeta,\ y'_r = \eta} \kappa_r \ge 0$. For
+$\eta = \zeta$ the term of $r$ is $\kappa_r [y_r = \eta]([y'_r = \eta] - 1)$, which is $0$ or $-\kappa_r$
+and hence at least $-\kappa_r$; summing over $r$ gives the bound.
 
-In Lean this is \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
-in \lean{lean/GAC/ComplexBalanced/Statement.lean} of \cite{ShahGuo26} at commit \lean{b86bb99}:
-\begin{Verbatim}
-theorem global_attractor_conjecture_complex_balanced
-    (N : ReactionNetwork d) (κ : Reaction N → ℝ) (hκ : ∀ e, 0 < κ e)
-    {xs : Fin d → ℝ} (hcb : IsComplexBalanced N κ xs)
-    (x0 : Fin d → ℝ) (hx0 : PositiveState x0) :
-    ∃ xbar : Fin d → ℝ,
-      PositiveState xbar ∧ massAction N κ xbar = 0 ∧ xbar - x0 ∈ stoichSubspace N ∧
-      (∀ z : Fin d → ℝ, PositiveState z → massAction N κ z = 0 →
-        z - x0 ∈ stoichSubspace N → z = xbar) ∧
-      (∃ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x) ∧
-      ∀ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x →
-        Tendsto x atTop (nhds xbar)
-\end{Verbatim}
-Here \lean{ReactionNetwork d} is Definition~\ref{def:network}, \lean{massAction N κ} is $f_\kappa$,
-\lean{IsComplexBalanced} is \eqref{eq:cb} for every $\eta \in \N^d$ together with positivity of the
-state, and \lean{IsGlobalForwardSolution} is Definition~\ref{def:solution}. The proof combines three
-ingredients \cite{ShahGuo26}. First, complex balance at a positive state forces weak reversibility.
-Second, OpenAI's theorem \cite{OpenAIPersistence}: for a weakly reversible network with positive rates
-and $x_0 \in \Rpos$, a global forward solution exists and every such solution stays in a box
-$[\varepsilon, \varepsilon^{-1}]^d$ for some $\varepsilon \in (0,1)$. Third, the Horn--Jackson function
-$V(x) = \sum_i \bigl(x_i(\log(x_i/c_i) - 1) + c_i\bigr)$ is non-increasing along trajectories and
-stationary only at equilibria, and BitMiracle's descent argument \cite{BitMiracle26} replaces
-LaSalle's invariance principle to show that every limit point of a confined trajectory is the unique
-positive equilibrium in its class.
+(c) Then $\eta \neq \zeta$, and no reaction has source $\zeta$ and target $\eta$, since its edge would join
+$\zeta$ and $\eta$ in the undirected graph that defines the linkage classes. The sum for $a_{\eta\zeta}$
+in (b) is therefore empty.
+\end{proof}
 
-\subsection{Step 3: the bridge}\label{sec:bridge}
+The next lemma is the part of Perron--Frobenius theory that the proof uses. As in \texttt{crnt-lean}, part
+(a) is proved by Ces\`aro averages, without a topological fixed-point theorem.
+
+\begin{lemma}\label{lem:dz-stochastic}
+Let $I$ be a finite set with $m \ge 1$ elements, and let $P \in \R^{I \times I}$ have nonnegative entries
+and column sums $\sum_{i \in I} P_{ij} = 1$ for every $j$.
+\begin{enumerate}[label=(\alph*)]
+\item There is $b \in \R^I$ with $b_i \ge 0$ for all $i$ and $Pb = b$ such that
+  $\sum_{i \in T} b_i = |T|/m$ for every $T \subseteq I$ with
+  $\sum_{i \in T} (Pv)_i = \sum_{i \in T} v_i$ for all $v \in \R^I$.
+\item Let $b \in \R^I$ have nonnegative entries and satisfy $Pb = b$. If $i = i_0, i_1, \dots, i_k = j$ are
+  indices with $P_{i_{t-1} i_t} \neq 0$ for $1 \le t \le k$, and $b_j > 0$, then $b_i > 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\Delta = \{x \in \R^I : x_i \ge 0 \text{ for all } i,\ \sum_i x_i = 1\}$, a compact convex set.
+$P$ maps $\Delta$ into itself: $(Px)_i = \sum_j P_{ij} x_j \ge 0$ and
+$\sum_i (Px)_i = \sum_j (\sum_i P_{ij}) x_j = \sum_j x_j = 1$. Put $u^{(0)} = (1/m, \dots, 1/m) \in \Delta$,
+$u^{(k+1)} = P u^{(k)}$ and $w^{(M)} = (M+1)^{-1} \sum_{k=0}^{M} u^{(k)}$. Then every $u^{(k)}$ lies in
+$\Delta$, so does every $w^{(M)}$ by convexity, and the sum telescopes:
+$P w^{(M)} - w^{(M)} = (M+1)^{-1} (u^{(M+1)} - u^{(0)})$. Entries of points of $\Delta$ lie in $[0,1]$, so
+every entry of $P w^{(M)} - w^{(M)}$ has absolute value at most $(M+1)^{-1}$. By compactness a subsequence
+$w^{(M_j)}$ converges to some $b \in \Delta$, and since $P$ is continuous,
+$Pb - b = \lim_j (P w^{(M_j)} - w^{(M_j)}) = 0$, and $b_i \ge 0$ because $b \in \Delta$. Now let $T$ be
+as in the statement.
+Applying its property to $v = u^{(k)}$ gives $\sum_{i \in T} u^{(k+1)}_i = \sum_{i \in T} u^{(k)}_i$, so
+$\sum_{i \in T} u^{(k)}_i = \sum_{i \in T} u^{(0)}_i = |T|/m$ for all $k$. Averaging,
+$\sum_{i \in T} w^{(M)}_i = |T|/m$ for all $M$, and passing to the limit along $M_j$ gives
+$\sum_{i \in T} b_i = |T|/m$.
+
+(b) Induction on $k$. For $k = 0$ we have $i = j$. For $k \ge 1$ the induction hypothesis, applied to the
+indices $i_1, \dots, i_k$, gives $b_{i_1} > 0$. Every term of $b_i = (Pb)_i = \sum_l P_{il} b_l$ is
+nonnegative, and $P_{i i_1} > 0$ because it is nonnegative and nonzero, so
+$b_i \ge P_{i i_1} b_{i_1} > 0$.
+\end{proof}
+
+\begin{lemma}\label{lem:dz-wr-linked}
+If the family is weakly reversible and $\eta, \zeta \in \C$ lie in the same linkage class, then there is a
+directed path of reactions, possibly of length zero, from $\eta$ to $\zeta$.
+\end{lemma}
+
+\begin{proof}
+There are complexes $\eta = \eta_0, \eta_1, \dots, \eta_k = \zeta$ such that for each $t$ some reaction
+$r_t$ goes from $\eta_{t-1}$ to $\eta_t$ or from $\eta_t$ to $\eta_{t-1}$. We induct on $k$; for $k = 0$
+take the empty path. For $k \ge 1$, the induction hypothesis gives a path from $\eta$ to $\eta_{k-1}$. If
+$r_k$ goes from $\eta_{k-1}$ to $\eta_k$, append $r_k$. Otherwise $y'_{r_k} = \eta_{k-1}$ and
+$y_{r_k} = \eta_k$, and weak reversibility gives a path from $\eta_{k-1}$ to $\eta_k$; append it.
+\end{proof}
+
+\begin{lemma}\label{lem:dz-positive-kernel}
+If the family is weakly reversible, there is $b \in \R^{\C}$ with $b_\eta > 0$ for every $\eta \in \C$ and
+$A_\kappa b = 0$.
+\end{lemma}
+
+\begin{proof}
+If $\C$ is empty, the empty vector works. Otherwise $n \ge 1$. Put $\lambda = 1 + \sum_r \kappa_r$ and
+let $P \in \R^{\C \times \C}$ have entries $P_{\eta\zeta} = [\eta = \zeta] + \lambda^{-1} a_{\eta\zeta}$. By
+Lemma~\ref{lem:dz-kinetic}(b), $P_{\eta\zeta} \ge 0$ for $\eta \neq \zeta$ and
+$P_{\eta\eta} \ge 1 - \lambda^{-1} \sum_r \kappa_r > 0$. By Lemma~\ref{lem:dz-kinetic}(a), every column
+of $P$ sums to $1$. Since $Pv = v + \lambda^{-1} A_\kappa v$, we have $Pv = v$ if and only if
+$A_\kappa v = 0$.
+
+Let $T \subseteq \C$ be a linkage class and $v \in \R^{\C}$. Then
+$\sum_{\eta \in T} (A_\kappa v)_\eta = \sum_{\zeta \in \C} v_\zeta \sum_{\eta \in T} a_{\eta\zeta}$. For
+$\zeta \in T$ the inner sum is the whole column sum $\sum_{\eta \in \C} a_{\eta\zeta} = 0$, because
+$a_{\eta\zeta} = 0$ for $\eta \notin T$ (Lemma~\ref{lem:dz-kinetic}(a),(c)); for $\zeta \notin T$ each
+term is zero by Lemma~\ref{lem:dz-kinetic}(c). Hence $\sum_{\eta \in T} (Pv)_\eta = \sum_{\eta \in T} v_\eta$.
+Lemma~\ref{lem:dz-stochastic}(a), with $I = \C$ and $m = n$, now gives $b \in \R^{\C}$ with nonnegative
+entries, $Pb = b$, and hence
+$A_\kappa b = 0$, such that $\sum_{\eta \in T} b_\eta = |T|/n > 0$ for every linkage class $T$.
+
+Fix $\eta \in \C$, let $T$ be its linkage class, and choose $\zeta \in T$ with $b_\zeta > 0$. By
+Lemma~\ref{lem:dz-wr-linked} there are complexes $\zeta = \zeta_0, \zeta_1, \dots, \zeta_k = \eta$ and
+reactions $r_1, \dots, r_k$ with $r_t$ going from $\zeta_{t-1}$ to $\zeta_t$. Each
+$P_{\zeta_t \zeta_{t-1}}$ is nonzero: if $\zeta_t = \zeta_{t-1}$ it is a diagonal entry, and otherwise
+the formula in the proof of Lemma~\ref{lem:dz-kinetic}(b) gives
+$P_{\zeta_t \zeta_{t-1}} = \lambda^{-1} a_{\zeta_t \zeta_{t-1}} \ge \lambda^{-1} \kappa_{r_t} > 0$.
+Lemma~\ref{lem:dz-stochastic}(b), applied to the indices $\eta = \zeta_k, \zeta_{k-1}, \dots, \zeta_0 = \zeta$,
+gives $b_\eta > 0$.
+\end{proof}
+
+\begin{lemma}\label{lem:dz-incidence}
+\begin{enumerate}[label=(\alph*)]
+\item For $w \in \R^{\C}$ and $r \in \mathcal{R}$, $(\partial^\top w)_r = w_{y'_r} - w_{y_r}$. Hence
+  $\partial^\top w = 0$ if and only if $w$ is constant on every linkage class.
+\item $\operatorname{rank} \partial = n - \ell$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $(\partial^\top w)_r = \sum_\eta ([y'_r = \eta] - [y_r = \eta]) w_\eta = w_{y'_r} - w_{y_r}$. If $w$ is
+constant on every linkage class, this vanishes, since $y_r$ and $y'_r$ are joined by an edge. Conversely,
+if $w_{y'_r} = w_{y_r}$ for every $r$, then $w$ takes equal values at the two ends of every edge of the
+undirected graph defining the linkage classes, hence at the two ends of every path in it, hence on every
+linkage class.
+
+(b) Let $L$ be the set of linkage classes, so $|L| = \ell$, and let $\pi : \C \to L$ send a complex to its
+class. The linear map $\R^L \to \R^{\C}$, $f \mapsto f \circ \pi$, is injective because $\pi$ is surjective,
+and by (a) its image is $\ker \partial^\top$. Hence $\dim \ker \partial^\top = \ell$. The rank--nullity
+theorem for $\partial^\top : \R^{\C} \to \R^{\mathcal{R}}$ gives $\operatorname{rank} \partial^\top + \ell = n$,
+and $\operatorname{rank} \partial^\top = \operatorname{rank} \partial$.
+\end{proof}
+
+\begin{lemma}\label{lem:dz-rows}
+\begin{enumerate}[label=(\alph*)]
+\item For $p \in \R^d$, $(Y^\top p)_\eta = \langle \eta, p \rangle$ for $\eta \in \C$, and
+  $(\Gamma^\top p)_r = (Y^\top p)_{y'_r} - (Y^\top p)_{y_r} = \langle y'_r - y_r, p \rangle$ for
+  $r \in \mathcal{R}$.
+\item The row space of $\Gamma$ is contained in the row space of $\partial$. They have dimensions $s$ and
+  $n - \ell$.
+\item If $\delta = 0$, the row spaces of $\Gamma$ and $\partial$ are equal.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The first formula is $(Y^\top p)_\eta = \sum_i \eta_i p_i$. Since $\Gamma^\top = \partial^\top Y^\top$,
+Lemma~\ref{lem:dz-incidence}(a) with $w = Y^\top p$ gives the second, and the first formula gives the
+third expression.
+
+(b) The range of $\Gamma^\top = \partial^\top Y^\top$ is $\partial^\top$ applied to the range of
+$Y^\top$, which lies in the range of $\partial^\top$. The columns of $\Gamma$ are the vectors
+$Y(e_{y'_r} - e_{y_r}) = y'_r - y_r$, so the column space of $\Gamma$ is $S$ and the row space of $\Gamma$
+has dimension $\operatorname{rank} \Gamma = s$. The row space of $\partial$ has dimension
+$\operatorname{rank} \partial = n - \ell$ by Lemma~\ref{lem:dz-incidence}(b).
+
+(c) If $\delta = 0$ then $s = n - \ell$. By (b) the row space of $\Gamma$ is a subspace of the row space of
+$\partial$ of the same finite dimension, so the two are equal.
+\end{proof}
+
+\begin{remark}\label{rem:dz-defect}
+The restriction of $Y$ to the column space $\operatorname{im} \partial$ of $\partial$ has image
+$\operatorname{im}(Y\partial) = \operatorname{im} \Gamma = S$ and kernel $\ker Y \cap \operatorname{im} \partial$,
+so the rank--nullity theorem gives
+$\operatorname{rank} \partial = s + \dim(\ker Y \cap \operatorname{im} \partial)$. With
+Lemma~\ref{lem:dz-incidence}(b) this becomes $\delta = \dim(\ker Y \cap \operatorname{im} \partial)$. In
+particular $\delta \ge 0$, and $\delta = 0$ if and only if $\ker Y \cap \operatorname{im} \partial = \{0\}$.
+\texttt{crnt-lean} proves Lemma~\ref{lem:dz-rows}(c) through this identity: $\delta = 0$ gives
+$\ker Y \cap \operatorname{im} \partial = \{0\}$, hence $\operatorname{rank} \partial = s$.
+\end{remark}
+
+\begin{lemma}\label{lem:dz-scaling}
+Let $b \in \R^{\C}$ satisfy $A_\kappa b = 0$, and let $\psi \in \R^{\C}$ satisfy $\psi_{y'_r} = \psi_{y_r}$
+for every $r \in \mathcal{R}$. Then the vector $(b_\eta e^{\psi_\eta})_{\eta \in \C}$ lies in
+$\ker A_\kappa$.
+\end{lemma}
+
+\begin{proof}
+Write $\tilde b_\eta = b_\eta e^{\psi_\eta}$ and fix $\eta \in \C$. The term of $r$ in
+$(A_\kappa \tilde b)_\eta$ is $\kappa_r b_{y_r} e^{\psi_{y_r}} ([y'_r = \eta] - [y_r = \eta])$. If the
+bracket is nonzero, then $y_r = \eta$ or $y'_r = \eta$, and in both cases $\psi_{y_r} = \psi_\eta$, using
+the hypothesis in the second case. So every term equals $e^{\psi_\eta}$ times the term of $r$ in
+$(A_\kappa b)_\eta$, and $(A_\kappa \tilde b)_\eta = e^{\psi_\eta} (A_\kappa b)_\eta = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dz-cb}]
+Lemma~\ref{lem:dz-positive-kernel} gives $b \in \R^{\C}$ with positive entries and $A_\kappa b = 0$.
+Define $\beta \in \R^{\mathcal{R}}$ by $\beta_r = \log b_{y'_r} - \log b_{y_r}$. By
+Lemma~\ref{lem:dz-incidence}(a), $\beta = \partial^\top (\log b)$, so $\beta$ lies in the row space of
+$\partial$, which by Lemma~\ref{lem:dz-rows}(c) is the row space of $\Gamma$. Hence there is $p \in \R^d$
+with $\Gamma^\top p = \beta$, that is, by Lemma~\ref{lem:dz-rows}(a),
+\[
+  \langle y'_r, p \rangle - \langle y_r, p \rangle = \log b_{y'_r} - \log b_{y_r}
+  \qquad \text{for every } r \in \mathcal{R}.
+\]
+Define $\psi \in \R^{\C}$ by $\psi_\eta = \langle \eta, p \rangle - \log b_\eta$. The displayed equation
+says $\psi_{y'_r} = \psi_{y_r}$ for every $r$. Put $c = \exp p \in \Rpos$. For $\eta \in \C$,
+$c^\eta = e^{\langle \eta, p \rangle} = b_\eta e^{\psi_\eta}$, so $\Psi(c) = (b_\eta e^{\psi_\eta})_{\eta \in \C}$
+and Lemma~\ref{lem:dz-scaling} gives $A_\kappa \Psi(c) = 0$. By Lemma~\ref{lem:dz-cb-kernel}, the family
+is complex balanced at $c$.
+\end{proof}
+
+Weak reversibility enters only through Lemma~\ref{lem:dz-positive-kernel}, and deficiency zero only
+through Lemma~\ref{lem:dz-rows}(c).
+
+% ---------------------------------------------------------------------------
+\subsection{Step 2: translating the network to \texttt{crnt-lean} and complex balance back}\label{sec:bridge}
+% ---------------------------------------------------------------------------
+
+Theorem~\ref{thm:dz-cb} is a statement about \texttt{crnt-lean} networks, and
+Theorem~\ref{thm:shahguo} below is a statement about networks in the sense of
+Definition~\ref{def:network}. This step translates a network of Definition~\ref{def:network} into
+\texttt{crnt-lean} and carries a positive complex-balanced state back.
 
 \begin{definition}[Translation]\label{def:translation}
 For a reaction network $N$ with reaction set $E$, let $\iota N$ be the \texttt{crnt-lean} network on the
@@ -434,7 +737,7 @@ both libraries. For $\eta \notin \C$, both sides of \eqref{eq:cb} for $N$ are em
 \end{proof}
 
 Part (c) is not used in the proof below. It confirms that the hypothesis of Step~1, applied to
-$\iota N$, concerns the same dynamical system as the conclusion of Step~2.
+$\iota N$, concerns the same dynamical system as the conclusion of Steps~3 and~4.
 In Lean, $\iota$ is \lean{DZGAC.toCRNT} for networks and \lean{DZGAC.toRates} for rate constants, and
 the main theorem takes its deficiency hypothesis in the form \lean{(toCRNT N).DeficiencyZero}, that is,
 ``$\iota N$ has deficiency zero''. By Lemma~\ref{lem:bridge}(b) this is $\delta = 0$ for $N$. The Lean
@@ -442,25 +745,356 @@ development proves the parts of (b) that concern the stoichiometric subspace and
 complex of $\iota N$ is a listed complex of $N$); it does not need the part about linkage classes,
 because \texttt{crnt-lean} computes $\ell$ directly on the reactions of $\iota N$, which are those of $N$.
 
-\subsection{Proof of the main theorem}
+\begin{corollary}\label{cor:cb-state}
+Let $N$ be a reaction network that is weakly reversible and has deficiency zero, and let $\kappa_e > 0$
+for all $e \in E$. Then $N$ is complex balanced at some $c \in \Rpos$.
+\end{corollary}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main-precise}]
+\begin{proof}
 By Lemma~\ref{lem:bridge}(a) and (b), $\iota N$ is weakly reversible and has deficiency zero. By
 Theorem~\ref{thm:dz-cb}, applied to $\iota N$ with the rate constants $\kappa$, the network $\iota N$ is
 complex balanced at some $c \in \Rpos$. By Lemma~\ref{lem:bridge}(d), $N$ is complex balanced at $c$.
+\end{proof}
+
+Corollary~\ref{cor:cb-state} is not a separate declaration in Lean: its two lines open the proofs of
+both the main theorem and the stability corollary.
+
+% ---------------------------------------------------------------------------
+\subsection{Step 3: boundedness, persistence and a compact container}\label{sec:step-persist}
+% ---------------------------------------------------------------------------
+
+Throughout this subsection and the next, $N$ is a reaction network on $d$ species, $\kappa_e > 0$ for
+all $e \in E$, and $\|\cdot\|$ is the maximum norm on $\R^d$. The next subsection uses persistence
+only through Corollary~\ref{cor:container}.
+
+\begin{lemma}[Regrouping by complexes]\label{lem:regroup}
+Suppose the system is complex balanced at $c \in \Rpos$, and put $w_e = \kappa_e c^{y_e}$ for
+$e \in E$. Then for every function $g \colon \N^d \to \R$,
+\[
+  \sum_{e \in E} w_e \bigl( g(y'_e) - g(y_e) \bigr) = 0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Sources and targets of reactions lie in $\C$. Sorting the reactions by target, and separately by
+source,
+\[
+  \sum_{e \in E} w_e\, g(y'_e) = \sum_{\eta \in \C} g(\eta) \sum_{e :\, y'_e = \eta} w_e,
+  \qquad
+  \sum_{e \in E} w_e\, g(y_e) = \sum_{\eta \in \C} g(\eta) \sum_{e :\, y_e = \eta} w_e .
+\]
+By \eqref{eq:cb} the inner sums on the two sides agree for every $\eta$, so the totals are equal.
+\end{proof}
+
+The next lemma is classical \cite{Horn72,Feinberg72}; the proof is the one formalized by Shah and Guo
+\cite{ShahGuo26}.
+
+\begin{lemma}[Complex balance implies weak reversibility]\label{lem:cb-wr}
+If the system is complex balanced at some $c \in \Rpos$, then $N$ is weakly reversible.
+\end{lemma}
+
+\begin{proof}
+Suppose not, and fix $e_0 \in E$ such that no directed path of reactions leads from $y'_{e_0}$ to
+$y_{e_0}$. Let $R$ be the set of complexes reachable from $y'_{e_0}$ by a directed path of reactions,
+the path of length zero included, and let $g$ be the indicator function of $R$. If $y_e \in R$ for some
+$e \in E$, appending $e$ to a path shows $y'_e \in R$; hence $g(y'_e) \ge g(y_e)$ for every $e$. Since
+$w_e = \kappa_e c^{y_e} > 0$, every term of the sum in Lemma~\ref{lem:regroup} is nonnegative, and as
+the sum vanishes, so does every term. But $y'_{e_0} \in R$ and $y_{e_0} \notin R$: a path of length
+zero would give $y_{e_0} = y'_{e_0}$, which Definition~\ref{def:network} excludes, and a path of
+positive length is excluded by the choice of $e_0$. So the term of $e_0$ equals $w_{e_0} > 0$, a
+contradiction.
+\end{proof}
+
+\begin{theorem}[OpenAI \cite{OpenAIPersistence}]\label{thm:persistence}
+Let $d \ge 1$, let $N$ be weakly reversible, let $\kappa_e > 0$ for all $e \in E$, and let
+$x_0 \in \Rpos$. Then there is $\varepsilon$ with $0 < \varepsilon < 1$ such that
+\begin{enumerate}[label=(\alph*)]
+\item there is a global forward solution starting at $x_0$, and
+\item every global forward solution $x$ starting at $x_0$ satisfies
+  $\varepsilon \le x_i(t) \le \varepsilon^{-1}$ for all $t \ge 0$ and $i = 1, \dots, d$.
+\end{enumerate}
+\end{theorem}
+
+We do not prove Theorem~\ref{thm:persistence}. Its formal proof is OpenAI's \cite{OpenAIPersistence},
+as adapted by BitMiracle \cite{BitMiracle26}, and we use it unchanged through the Shah--Guo
+development; a complete written proof, of the equivalent bound $|\log x_i(t)| \le L$, is given in
+\cite[Section~3.1]{BitMiracle26}. As noted in Section~\ref{sec:intro}, the theorem has been machine
+checked but, to our knowledge, not refereed. One $\varepsilon$ serves every global forward solution
+from $x_0$; it depends on $N$, $\kappa$ and $x_0$.
+
+The proof traps trajectories with an affine barrier $F = \min_j \ell_j$, the minimum of finitely many
+affine functions $\ell_j(x) = \langle r_j, x\rangle + b_j$, one of which is constant with value $M$ and
+active at $x_0$. Then $F \le M$, and the plateau $P = \{F = M\}$ is a convex polyhedron containing
+$x_0$. Two properties are arranged on a box $[h, h^{-1}]^d$ with $h$ small. First,
+$\langle r_j, f_\kappa(z)\rangle \ge 0$ for every branch $j$ active at $z$, so $F$ does not decrease
+along trajectories in the box. Second, $x_0$ lies in the interior of the box and the constant branch is
+inactive on its boundary, so $P$ does not meet the boundary; since $P$ is convex and contains $x_0$, it
+lies in the interior of the box and is compact, and trajectories starting in $P$ remain in $P$. The first property rests on cut-flux dominance: if
+complexes of greater height $\langle r, y\rangle$ have much smaller monomials $z^y$, then across each
+height level crossed by some downward reaction, weak reversibility supplies an upward reaction across
+the same level whose flux exceeds the total flux of the downward reactions, and summing over levels
+gives $\langle r, f_\kappa(z)\rangle \ge 0$. With
+$z_i = h^{p_i}$ one has $z^y = h^{\langle p, y\rangle}$, and the main work is to fix the directions $r_j$
+before $h$ so that every branch active at $h^p$ has direction close to $p$. In the formal proof, $P$ is
+a compact, convex, forward invariant polyhedron in $\Rpos$ containing $x_0$, from which global
+existence and $\varepsilon$ follow.
+
+\begin{lemma}[Invariance of the compatibility class]\label{lem:class-invariance}
+Let $x_0 \in \R^d$ and let $x$ be a global forward solution starting at $x_0$. Then
+$x(t) - x_0 \in S$ for every $t \ge 0$.
+\end{lemma}
+
+\begin{proof}
+By definition $f_\kappa(z)$ is a linear combination of reaction vectors, so $f_\kappa(z) \in S$ for all
+$z \in \R^d$. Let $u \in S^\perp$ and $\varphi(t) = \langle u, x(t)\rangle$. At every $t \ge 0$,
+$\varphi$ is differentiable with derivative $\langle u, f_\kappa(x(t))\rangle = 0$. For $t > 0$,
+$\varphi$ is thus continuous on $[0,t]$ and has zero derivative on $(0,t)$, and the mean value theorem
+gives $\varphi(t) = \varphi(0)$, that is, $\langle u, x(t) - x_0\rangle = 0$; for $t = 0$ this is
+trivial. Hence $x(t) - x_0 \in (S^\perp)^\perp = S$.
+\end{proof}
+
+\begin{corollary}[A compact container]\label{cor:container}
+Let $d \ge 1$, suppose the system is complex balanced at some $c \in \Rpos$, and let $x_0 \in \Rpos$.
+There is $\varepsilon$ with $0 < \varepsilon < 1$ such that the set
+\[
+  K = [\varepsilon, \varepsilon^{-1}]^d \cap (x_0 + S)
+\]
+has the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item $K$ is compact and $K \subseteq \Rpos$.
+\item There is a global forward solution starting at $x_0$.
+\item Every global forward solution $x$ starting at $x_0$ satisfies $x(t) \in K$ for all $t \ge 0$.
+\item There is $B > 0$ such that $\|f_\kappa(z)\| \le B$ for all $z \in K$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:cb-wr}, $N$ is weakly reversible, so Theorem~\ref{thm:persistence} gives
+$\varepsilon \in (0,1)$ together with (b). For $t \ge 0$, a global forward solution from $x_0$ lies in
+the box $[\varepsilon, \varepsilon^{-1}]^d$ by Theorem~\ref{thm:persistence}(b) and in $x_0 + S$ by
+Lemma~\ref{lem:class-invariance}, which is (c). The box is compact and $x_0 + S$ is closed, so $K$ is
+compact, and every coordinate of a point of $K$ is at least $\varepsilon > 0$; this is (a). The map
+$f_\kappa$ is polynomial, hence continuous, so $\|f_\kappa\|$ is bounded on $K$ by some $M$, and
+$B = |M| + 1$ gives (d).
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\subsection{Step 4: the Horn--Jackson argument for complex-balanced systems}\label{sec:step-hj}
+% ---------------------------------------------------------------------------
+
+Throughout this subsection the system is complex balanced at a fixed $c \in \Rpos$, and
+$w_e = \kappa_e c^{y_e} > 0$ for $e \in E$. The argument is that of Horn and Jackson \cite{HJ72}. We
+follow its formalization by Shah and Guo \cite{ShahGuo26}, which adapts the detailed-balanced proof of
+BitMiracle \cite{BitMiracle26} and, like it, replaces LaSalle's invariance principle by a descent
+argument \cite[Lemma~3.20]{BitMiracle26}. Nothing in this subsection is new.
+
+Logarithms of vectors are taken componentwise. For $x \in \Rpos$ and $\eta \in \N^d$ put
+\[
+  L_\eta(x) = \langle \eta, \log x - \log c \rangle = \sum_{i=1}^d \eta_i (\log x_i - \log c_i).
+\]
+Since $x^\eta = \exp\langle \eta, \log x\rangle$ for $x \in \Rpos$, we have $x^\eta = c^\eta e^{L_\eta(x)}$.
+The \emph{Horn--Jackson function} and its \emph{dissipation} relative to $c$ are
+\[
+  V(x) = \sum_{i=1}^d \bigl( x_i(\log x_i - \log c_i) - x_i + c_i \bigr), \qquad
+  D(x) = \sum_{i=1}^d (\log x_i - \log c_i)\, f_{\kappa,i}(x) \qquad (x \in \Rpos),
+\]
+where $f_{\kappa,i}$ is the $i$-th component of $f_\kappa$. Thus $D(x)$ is the derivative of $V$ at $x$
+in the direction $f_\kappa(x)$.
+
+\begin{lemma}[Properties of $V$ and $D$]\label{lem:hj-props}
+\begin{enumerate}[label=(\alph*)]
+\item $V(x) \ge 0$ for every $x \in \Rpos$.
+\item Let $x \colon \R \to \R^d$ be differentiable at $t$ with derivative $f_\kappa(x(t))$, and let
+  $x(t) \in \Rpos$. Then $s \mapsto V(x(s))$, which is defined for $s$ near $t$, is differentiable at
+  $t$ with derivative $D(x(t))$.
+\item $D$ is continuous on $\Rpos$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $a, b > 0$, the inequality $\log(b/a) \le b/a - 1$ multiplied by $a$ gives
+$a(\log a - \log b) - a + b \ge 0$. Take $a = x_i$, $b = c_i$ and sum over $i$.
+
+(b) As $x$ is continuous at $t$ and $x(t) \in \Rpos$, we have $x(s) \in \Rpos$ for $s$ near $t$. Write
+$\dot x_i = f_{\kappa,i}(x(t))$. By the chain rule the $i$-th summand of $V(x(s))$ has derivative
+$\dot x_i (\log x_i(t) - \log c_i) + x_i(t) \cdot \dot x_i / x_i(t) - \dot x_i
+= (\log x_i(t) - \log c_i)\, f_{\kappa,i}(x(t))$ at $s = t$. Sum over $i$.
+
+(c) The logarithm is continuous on $(0, \infty)$ and $f_\kappa$ is polynomial.
+\end{proof}
+
+\begin{lemma}[Dissipation under complex balance]\label{lem:dissipation}
+Let $x \in \Rpos$, and put $a_e = L_{y_e}(x)$ and $b_e = L_{y'_e}(x)$ for $e \in E$. Then
+\[
+  D(x) = \sum_{e \in E} w_e\, e^{a_e} (b_e - a_e) \;\le\; 0 ,
+\]
+and if $D(x) = 0$, then $a_e = b_e$ for every $e \in E$.
+\end{lemma}
+
+\begin{proof}
+Exchanging the sums over $i$ and $e$ in the definition of $D$ gives
+\[
+  D(x) = \sum_{e \in E} \kappa_e x^{y_e} \sum_{i=1}^d (y'_{e,i} - y_{e,i})(\log x_i - \log c_i)
+       = \sum_{e \in E} \kappa_e x^{y_e} (b_e - a_e),
+\]
+and $\kappa_e x^{y_e} = \kappa_e c^{y_e} e^{a_e} = w_e e^{a_e}$. This is the identity. For real numbers
+$a$ and $b$,
+\begin{equation}\label{eq:exp-ineq}
+  e^{a}(b - a) \le e^{b} - e^{a}, \quad \text{with strict inequality if } a \ne b,
+\end{equation}
+because $1 + s \le e^s$, strictly for $s \ne 0$; take $s = b - a$ and multiply by $e^a > 0$. Applying
+\eqref{eq:exp-ineq} to each term, with weight $w_e > 0$, and then Lemma~\ref{lem:regroup} with
+$g(\eta) = e^{L_\eta(x)}$,
+\[
+  D(x) \le \sum_{e \in E} w_e \bigl( e^{b_e} - e^{a_e} \bigr) = 0 .
+\]
+For the equality case consider the slacks
+$T_e = w_e \bigl( e^{b_e} - e^{a_e} - e^{a_e}(b_e - a_e) \bigr) \ge 0$. By the identity and
+Lemma~\ref{lem:regroup}, $\sum_e T_e = -D(x)$. If $D(x) = 0$, every $T_e$ vanishes, and since $w_e > 0$
+and \eqref{eq:exp-ineq} is strict when $a_e \ne b_e$, this forces $a_e = b_e$ for every $e$.
+\end{proof}
+
+\begin{lemma}[Zero dissipation and equilibria]\label{lem:zero-dissip}
+For $x \in \Rpos$ the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item $f_\kappa(x) = 0$;
+\item $D(x) = 0$;
+\item $\langle \log x - \log c,\; y'_e - y_e \rangle = 0$ for every $e \in E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)$\Rightarrow$(ii) is immediate from the definition of $D$. (ii)$\Rightarrow$(iii) is the last
+assertion of Lemma~\ref{lem:dissipation}, since
+$\langle \log x - \log c, y'_e - y_e\rangle = L_{y'_e}(x) - L_{y_e}(x) = b_e - a_e$ in its notation.
+(iii)$\Rightarrow$(i): fix a coordinate $i$. Using $\kappa_e x^{y_e} = w_e e^{a_e}$ and $a_e = b_e$,
+\[
+  f_{\kappa,i}(x) = \sum_{e \in E} w_e e^{a_e} (y'_{e,i} - y_{e,i})
+  = \sum_{e \in E} w_e \bigl( e^{b_e} y'_{e,i} - e^{a_e} y_{e,i} \bigr)
+  = \sum_{e \in E} w_e \bigl( g(y'_e) - g(y_e) \bigr)
+\]
+with $g(\eta) = e^{L_\eta(x)} \eta_i$, and this vanishes by Lemma~\ref{lem:regroup}.
+\end{proof}
+
+No decomposition into linkage classes is needed: in Lemmas~\ref{lem:dissipation}
+and~\ref{lem:zero-dissip}, as in Lemma~\ref{lem:cb-wr}, complex balance enters only through
+Lemma~\ref{lem:regroup}.
+
+\begin{lemma}[Uniqueness in each compatibility class]\label{lem:uniqueness}
+Let $z, \hat z \in \Rpos$ with $f_\kappa(z) = f_\kappa(\hat z) = 0$ and $z - \hat z \in S$. Then
+$z = \hat z$.
+\end{lemma}
+
+\begin{proof}
+Put $u = \log z - \log \hat z$. By Lemma~\ref{lem:zero-dissip}, applied to $z$ and to $\hat z$, for
+every $e \in E$
+\[
+  \langle u, y'_e - y_e \rangle
+  = \langle \log z - \log c, y'_e - y_e \rangle - \langle \log \hat z - \log c, y'_e - y_e \rangle = 0 .
+\]
+So the linear functional $v \mapsto \langle u, v\rangle$ vanishes on every reaction vector, hence on
+$S$, and in particular at $z - \hat z$:
+\[
+  \sum_{i=1}^d (\log z_i - \log \hat z_i)(z_i - \hat z_i) = 0 .
+\]
+The logarithm is strictly increasing, so each term is nonnegative, and positive if $z_i \ne \hat z_i$.
+Hence $z_i = \hat z_i$ for every $i$.
+\end{proof}
+
+A point $z \in \R^d$ is a \emph{cluster point} of a map $x \colon \R \to \R^d$ as $t \to \infty$ if for
+every $\rho > 0$ and every $T \in \R$ there is $t \ge T$ with $\|x(t) - z\| < \rho$.
+
+\begin{lemma}[Descent \cite{BitMiracle26}]\label{lem:descent}
+Let $x$ be a global forward solution starting at some $x_0 \in \R^d$, and suppose there are
+$\varepsilon > 0$ and $B > 0$ such that $\varepsilon \le x_i(t) \le \varepsilon^{-1}$ and
+$\|f_\kappa(x(t))\| \le B$ for all $t \ge 0$ and $i = 1, \dots, d$. Then $D(z) = 0$ for every cluster
+point $z \in \Rpos$ of $x$ as $t \to \infty$.
+\end{lemma}
+
+\begin{proof}
+For $s \ge 0$ we have $x(s) \in \Rpos$, so by Lemma~\ref{lem:hj-props}(b) the function
+$W(s) = V(x(s))$ has derivative $D(x(s))$ at every $s \ge 0$, and $D(x(s)) \le 0$ by
+Lemma~\ref{lem:dissipation}. By the mean value theorem $W$ is non-increasing on $[0, \infty)$, and
+$W \ge 0$ there by Lemma~\ref{lem:hj-props}(a). Let $m = \inf_{s \ge 0} W(s)$.
+
+Suppose $D(z) \ne 0$. Then $D(z) < 0$ by Lemma~\ref{lem:dissipation}; put $\mu = -D(z)/2 > 0$. By
+Lemma~\ref{lem:hj-props}(c) there is $\rho > 0$ such that $D(w) < -\mu$ for every $w \in \Rpos$ with
+$\|w - z\| < \rho$. Put $\tau = \rho/(2B)$. Choose $T \ge 0$ with $W(T) < m + \mu\tau$, and then, as
+$z$ is a cluster point, $t \ge T$ with $\|x(t) - z\| < \rho/2$. For $s \in [t, t + \tau]$ the speed
+bound and the mean value inequality give $\|x(s) - x(t)\| \le B(s - t) \le B\tau = \rho/2$, so
+$\|x(s) - z\| < \rho$ and $D(x(s)) < -\mu$. The mean value theorem on $[t, t + \tau]$ now gives
+$W(t + \tau) \le W(t) - \mu\tau$, and since $W$ is non-increasing,
+\[
+  W(t + \tau) \le W(t) - \mu\tau \le W(T) - \mu\tau < m ,
+\]
+which contradicts the definition of $m$.
+\end{proof}
+
+The classical alternative is LaSalle's invariance principle, which uses continuous dependence on
+initial data. The descent argument needs only the speed bound, and uses neither continuous dependence
+nor uniqueness of solutions.
+
+\begin{theorem}[Shah--Guo \cite{ShahGuo26}]\label{thm:shahguo}
+Let $N$ be a reaction network, let $\kappa_e > 0$ for all $e \in E$, and suppose the system is complex
+balanced at some $c \in \Rpos$. Then for every $x_0 \in \Rpos$ the conclusions (a)--(d) of
+Theorem~\ref{thm:main-precise} hold for $N$ and $\kappa$.
+\end{theorem}
+
+\begin{proof}
+If $d = 0$, then $\R^d = \{0\}$. Take $\bar x = x_0$: every condition in (a) and (b) holds trivially,
+the constant map $t \mapsto x_0$ is a global forward solution, and every map $\R \to \R^0$ is constant
+and converges to $\bar x$.
+
+Let $d \ge 1$, and take $\varepsilon$, $K$ and $B$ from Corollary~\ref{cor:container}. We first show:
+\begin{itemize}[leftmargin=2em]
+\item[$(\ast)$] if $x$ is a global forward solution starting at $x_0$ and $z \in K$ is a cluster point
+  of $x$, then $z \in \Rpos$, $f_\kappa(z) = 0$ and $z - x_0 \in S$.
+\end{itemize}
+Indeed, $x(t) \in K$ for $t \ge 0$ by Corollary~\ref{cor:container}(c), which gives
+$\varepsilon \le x_i(t) \le \varepsilon^{-1}$ and, by Corollary~\ref{cor:container}(d),
+$\|f_\kappa(x(t))\| \le B$. Also $z \in K \subseteq \Rpos$. Lemma~\ref{lem:descent} gives $D(z) = 0$,
+Lemma~\ref{lem:zero-dissip} gives $f_\kappa(z) = 0$, and $z \in K \subseteq x_0 + S$.
+
+By Corollary~\ref{cor:container}(b) there is a global forward solution $x^{(1)}$ starting at $x_0$.
+The points $x^{(1)}(n)$, $n \in \N$, lie in the compact set $K$, so a subsequence converges to some
+$\bar x \in K$, and $\bar x$ is a cluster point of $x^{(1)}$.
+
+(a) Apply $(\ast)$ to $x^{(1)}$ and $\bar x$.
+
+(b) If $z \in \Rpos$, $f_\kappa(z) = 0$ and $z - x_0 \in S$, then
+$z - \bar x = (z - x_0) - (\bar x - x_0) \in S$, and Lemma~\ref{lem:uniqueness} gives $z = \bar x$.
+
+(c) This is Corollary~\ref{cor:container}(b).
+
+(d) Let $x$ be a global forward solution starting at $x_0$. By $(\ast)$ and (b), every cluster point of
+$x$ in $K$ equals $\bar x$. Suppose $x(t)$ does not converge to $\bar x$. Then there are $\rho > 0$ and
+times $t_n \ge 0$ with $t_n \to \infty$ and $\|x(t_n) - \bar x\| \ge \rho$. These points lie in $K$,
+so a subsequence converges to some $z \in K$ with $\|z - \bar x\| \ge \rho$. This $z$ is a cluster
+point of $x$ in $K$ other than $\bar x$, a contradiction.
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\subsection{Completion of the proof}\label{sec:completion}
+% ---------------------------------------------------------------------------
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-precise}]
+By Corollary~\ref{cor:cb-state}, $N$ is complex balanced at some $c \in \Rpos$.
 Theorem~\ref{thm:shahguo} now gives $\bar x$ with properties (a)--(d) for $N$.
 \end{proof}
 
 \begin{remark}
-Deficiency zero and weak reversibility are used only in Step~1. The uniqueness half of the deficiency
+Deficiency zero is used only in Step~1, and weak reversibility only in Steps~1 and~2. The uniqueness half of the deficiency
 zero theorem, which \texttt{crnt-lean} also proves, is not needed: uniqueness of the positive equilibrium
 in each class comes from Theorem~\ref{thm:shahguo}.
 \end{remark}
 
+% ---------------------------------------------------------------------------
 \subsection{Stability}\label{sec:stability}
+% ---------------------------------------------------------------------------
 
-On $\R^d$ we use the maximum norm $\|\cdot\|$, which is the norm of the Lean statements; since all norms
-on $\R^d$ are equivalent, the stability notions below do not depend on this choice.
+Recall that $\|\cdot\|$ is the maximum norm on $\R^d$, which is the norm of the Lean statements; since
+all norms on $\R^d$ are equivalent, the stability notions below do not depend on this choice. In this
+subsection $\delta$ denotes a radius, not the deficiency.
 
 \begin{proposition}\label{prop:cb-stability}
 Let $N$ be a reaction network, let $\kappa_e > 0$ for all $e \in E$, suppose the system is complex
@@ -476,22 +1110,23 @@ balanced at some $c \in \Rpos$, and let $\bar x \in \Rpos$ with $f_\kappa(\bar x
 \end{proposition}
 
 \begin{proof}
-(a) This is due to Horn and Jackson \cite{HJ72}. In the Lean proof, lemmas of Shah and Guo
-\cite{ShahGuo26} show that at a positive equilibrium the quantity
-$\langle y'_e - y_e, \log \bar x - \log c\rangle$ vanishes for every reaction $e$, where the logarithm
-is taken componentwise. Hence $\kappa_e \bar x^{y_e} = \kappa_e c^{y_e} \exp\langle \eta, \log \bar x
-- \log c\rangle$ whenever $\eta$ is the source or the target of $e$, and both sides of \eqref{eq:cb}
-at $\eta$ for the state $\bar x$ are the corresponding sides for $c$ multiplied by the same factor.
+(a) This is due to Horn and Jackson \cite{HJ72}. By Lemma~\ref{lem:zero-dissip}, at the positive
+equilibrium $\bar x$ the quantity $\langle y'_e - y_e, \log \bar x - \log c\rangle$ vanishes for every
+reaction $e$, where the logarithm is taken componentwise. Hence
+$\kappa_e \bar x^{y_e} = \kappa_e c^{y_e} \exp\langle \eta, \log \bar x - \log c\rangle$ whenever $\eta$
+is the source or the target of $e$, and both sides of \eqref{eq:cb} at $\eta$ for the state $\bar x$ are
+the corresponding sides for $c$ multiplied by the same factor.
 
-(b) By (a), the Horn--Jackson function centred at $\bar x$,
-$V(x) = \sum_i \bigl(x_i(\log x_i - \log \bar x_i) - x_i + \bar x_i\bigr)$, does not increase along
-solutions that stay in $\Rpos$ \cite{ShahGuo26}, and OpenAI's persistence theorem
-\cite{OpenAIPersistence} keeps every global forward solution from a positive state in $\Rpos$. On
-$\Rpos$, $V \ge 0$ with equality only at $\bar x$. Choose $0 < r \le \varepsilon$ such that the closed
-ball of radius $r$ around $\bar x$ lies in $\Rpos$; then $V$ has a positive minimum $m$ on the sphere of
-radius $r$. Choose $0 < \delta \le r$ such that $V < m$ on the ball of radius $\delta$. A solution
-starting in that ball keeps $V < m$, so by the intermediate value theorem it never reaches the sphere,
-and it stays within $r \le \varepsilon$ of $\bar x$.
+(b) If $d = 0$, the state space is a single point and there is nothing to prove; let $d \ge 1$. By (a)
+and Lemma~\ref{lem:dissipation}, applied with $\bar x$ in place of $c$, the Horn--Jackson function
+centred at $\bar x$, $V(x) = \sum_i \bigl(x_i(\log x_i - \log \bar x_i) - x_i + \bar x_i\bigr)$, does
+not increase along solutions that stay in $\Rpos$ (Lemma~\ref{lem:hj-props}), and by
+Lemma~\ref{lem:cb-wr} and Theorem~\ref{thm:persistence} every global forward solution from a positive
+state stays in $\Rpos$. On $\Rpos$, $V \ge 0$ with equality only at $\bar x$. Choose
+$0 < r \le \varepsilon$ such that the closed ball of radius $r$ around $\bar x$ lies in $\Rpos$; then
+$V$ has a positive minimum $m$ on the sphere of radius $r$. Choose $0 < \delta \le r$ such that $V < m$
+on the ball of radius $\delta$. A solution starting in that ball keeps $V < m$, so by the intermediate
+value theorem it never reaches the sphere, and it stays within $r \le \varepsilon$ of $\bar x$.
 
 (c) By Theorem~\ref{thm:shahguo}, the class of $x_0$ contains exactly one positive equilibrium, and
 every global forward solution from $x_0$ converges to it. Since $\bar x - x_0 \in S$, that equilibrium
@@ -513,8 +1148,7 @@ asymptotically stable relative to its class:
 \end{corollary}
 
 \begin{proof}
-As in the proof of Theorem~\ref{thm:main-precise}, Lemma~\ref{lem:bridge}(a), (b) and (d) and
-Theorem~\ref{thm:dz-cb} show that $N$ is complex balanced at some $c \in \Rpos$.
+By Corollary~\ref{cor:cb-state}, $N$ is complex balanced at some $c \in \Rpos$.
 Proposition~\ref{prop:cb-stability}(b), restricted to initial states in the class of $\bar x$, gives (a),
 and Proposition~\ref{prop:cb-stability}(c) gives (b).
 \end{proof}
@@ -527,34 +1161,55 @@ form is formalized at the complex-balanced level only.
 \end{remark}
 
 % ===========================================================================
-\section{Lean formalization}\label{sec:formal}
+\section{Lean Formalization}\label{sec:formal}
 % ===========================================================================
 
-\subsection{Dependencies}
+\subsection{Scope}\label{sec:scope}
 
-The project \cite{ThisRepo} is a Lake package with two dependencies, imported without copying any of
-their code:
+Theorem~\ref{thm:main} and Corollary~\ref{cor:stability} are formalized in Lean~4 \cite{Lean4} with
+Mathlib \cite{Mathlib}, and every numbered result of Section~\ref{sec:proof} has a Lean counterpart, in a
+few cases only as a step inside a larger proof or in part (Table~\ref{tab:corr} and
+Section~\ref{sec:corr}). The formal proof uses two upstream libraries, imported as Lake dependencies
+without copying any of their code, and the files written for this project.
 \begin{itemize}[leftmargin=1.5em]
-\item \texttt{gac-complex-balanced} \cite{ShahGuo26} at commit \lean{b86bb99}, Apache-2.0. It contains
-  OpenAI's persistence modules \cite{OpenAIPersistence} as adapted by BitMiracle AI Lab \cite{BitMiracle26}.
-\item \texttt{crnt-lean} \cite{CRNTLean} at commit \lean{7386777}, MIT.
+\item \texttt{crnt-lean} \cite{CRNTLean}, MIT License, supplies Step~1 (Section~\ref{sec:step-cb}).
+\item \texttt{gac-complex-balanced} \cite{ShahGuo26}, Apache-2.0, supplies Steps~3 and~4
+  (Sections~\ref{sec:step-persist} and~\ref{sec:step-hj}). Its complex-balanced part,
+  \leanpath{GAC/ComplexBalanced/}, has 615 lines. It builds on BitMiracle's detailed-balanced development
+  \cite{BitMiracle26}, from which it takes the Horn--Jackson function (\leanpath{GAC/DetailedBalance.lean},
+  501 lines) and 71 persistence modules (7,900 lines) that BitMiracle adapted from OpenAI's
+  formalization \cite{OpenAIPersistence}; BitMiracle's compact container
+  (\leanpath{GAC/CompactClass.lean}, 52 lines) is stated for detailed balance, and Shah and Guo rebuild it
+  for complex balance inside their convergence proof. The
+  \lean{GAC} directory has 9,891 lines in all.
+\item Five files written for this project \cite{ThisRepo} supply Step~2, the assembly, the stability
+  results and the example. Line counts are for commit \lean{8921d6b}, first in total and then without
+  comments and blank lines:
+  \leanpath{lean/DZGAC/Bridge.lean} (155; 84), Definition~\ref{def:translation} and
+  Lemma~\ref{lem:bridge}; \leanpath{lean/DZGAC/Main.lean} (66; 22), the main theorem;
+  \leanpath{lean/DZGAC/Stability.lean} (245; 164), Proposition~\ref{prop:cb-stability};
+  \leanpath{lean/DZGAC/StabilityDZ.lean} (55; 22), Corollary~\ref{cor:stability}; and
+  \leanpath{lean/DZGAC/Examples.lean} (87; 55), Example~\ref{ex:cycle}. Together these are 608 lines, 347
+  without comments and blank lines. The file \leanpath{lean/DZGAC/Imports.lean} (15 lines) only checks that
+  the two libraries elaborate together.
 \end{itemize}
-Both are built on one toolchain, Lean~4.34.1 \cite{Lean4}, and one Mathlib \cite{Mathlib}, commit
-\lean{d13f23b}. \texttt{crnt-lean} pins the Mathlib tag \lean{v4.34.0}; GitHub's comparison of the two
-shows that \lean{d13f23b} is \lean{v4.34.0} plus one commit that changes only the file
-\lean{lean-toolchain}, so both libraries are checked against the same Mathlib sources.
+Upstream line counts are \texttt{wc -l} at the pinned commits of Section~\ref{sec:verification}. The
+declarations of \leanpath{lean/DZGAC/Stability.lean} are placed in the namespace \lean{GAC}, next to the
+upstream notion \lean{GAC.\allowbreak IsComplexBalanced}, but are written for this project; three short
+proofs in it follow upstream proofs closely, and each says which one in its documentation.
 
-\subsection{The formal statement}\label{sec:formal-statement}
+\subsection{Formal statement of the main theorem}\label{sec:formal-statement}
 
 The main theorem is \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}
-in \lean{lean/DZGAC/Main.lean}. Its statement, with the proof omitted, is
+in \leanpath{lean/DZGAC/Main.lean}. Its statement, with the proof omitted, is
 \begin{Verbatim}
 theorem deficiency_zero_global_stability
     (N : ReactionNetwork d) (κ : Reaction N → ℝ) (hκ : ∀ e, 0 < κ e)
     (hwr : WeaklyReversible N) (hδ : (toCRNT N).DeficiencyZero)
     (x0 : Fin d → ℝ) (hx0 : PositiveState x0) :
     ∃ xbar : Fin d → ℝ,
-      PositiveState xbar ∧ massAction N κ xbar = 0 ∧ xbar - x0 ∈ GAC.stoichSubspace N ∧
+      PositiveState xbar ∧ massAction N κ xbar = 0 ∧
+      xbar - x0 ∈ GAC.stoichSubspace N ∧
       (∀ z : Fin d → ℝ, PositiveState z → massAction N κ z = 0 →
         z - x0 ∈ GAC.stoichSubspace N → z = xbar) ∧
       (∃ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x) ∧
@@ -562,23 +1217,24 @@ theorem deficiency_zero_global_stability
         Tendsto x atTop (nhds xbar)
 \end{Verbatim}
 The source writes \lean{$\mathcal{N}$ xbar}, Mathlib's notation for \lean{nhds xbar}. The conclusion is copied
-from Theorem~\ref{thm:shahguo}; only the hypotheses differ. The statement uses the following
-definitions.
+from Theorem~\ref{thm:shahguo}; only the hypotheses differ. The Lean kernel checks that the proof
+establishes exactly this statement; whether the statement expresses Theorem~\ref{thm:main-precise} then
+depends only on the definitions it uses, which read as follows.
 \begin{itemize}[leftmargin=1.5em]
 \item \lean{ReactionNetwork d}, \lean{Reaction N}, \lean{WeaklyReversible}, \lean{massAction},
   \lean{PositiveState} and \lean{IsGlobalForwardSolution} are in the namespace \lean{GAC.Persistence},
-  file \lean{lean/GAC/Persistence/Model/Network.lean} of \cite{ShahGuo26}; they are OpenAI's
+  file \leanpath{lean/GAC/Persistence/Model/Network.lean} of \cite{ShahGuo26}; they are OpenAI's
   definitions \cite{OpenAIPersistence} as adapted by BitMiracle \cite{BitMiracle26}. A network is a
   finite set of complexes and a finite set of reactions between them with source different from target
   (Definition~\ref{def:network}); \lean{WeaklyReversible N} asks for a path of positive length
   (\lean{Relation.TransGen}) from the target of each reaction back to its source;
   \lean{massAction N κ} is $f_\kappa$; \lean{PositiveState x} means $x \in \Rpos$; and
   \lean{IsGlobalForwardSolution N κ x0 x} is Definition~\ref{def:solution}.
-\item \lean{GAC.stoichSubspace N}, in \lean{lean/GAC/DetailedBalance.lean} of \cite{ShahGuo26} (from
+\item \lean{GAC.stoichSubspace N}, in \leanpath{lean/GAC/DetailedBalance.lean} of \cite{ShahGuo26} (from
   \cite{BitMiracle26}), is the span of the reaction vectors $y'_e - y_e$.
-\item \lean{toCRNT N}, in \lean{lean/DZGAC/Bridge.lean}, is the translation $\iota N$ of
+\item \lean{toCRNT N}, in \leanpath{lean/DZGAC/Bridge.lean}, is the translation $\iota N$ of
   Definition~\ref{def:translation}.
-\item \lean{CRNT.Network.DeficiencyZero}, in \lean{CRNT/Deficiency/Definition.lean} of \cite{CRNTLean}, is
+\item \lean{CRNT.Network.DeficiencyZero}, in \leanpath{CRNT/Deficiency/Definition.lean} of \cite{CRNTLean}, is
   $n - \ell - s = 0$ computed in $\mathbb{Z}$, where $n$ is the number of sources and targets of
   reactions, $\ell$ the number of classes of the linkage relation on them, and $s$ the dimension of the
   stoichiometric subspace.
@@ -587,106 +1243,185 @@ With these readings the first three conjuncts say that $\bar x$ is a positive eq
 $x_0 + S$, the fourth that it is the only one, and the last two are Theorem~\ref{thm:main-precise}(c)
 and (d).
 
-\subsection{Files written for this project}
+Corollary~\ref{cor:stability} is
+\lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}
+in \leanpath{lean/DZGAC/StabilityDZ.lean}, with the same hypotheses as the main theorem:
+\begin{Verbatim}
+theorem deficiency_zero_asymptotically_stable_in_class
+    (N : ReactionNetwork d) (κ : Reaction N → ℝ) (hκ : ∀ e, 0 < κ e)
+    (hwr : WeaklyReversible N) (hδ : (toCRNT N).DeficiencyZero)
+    {xbar : Fin d → ℝ} (hxbar : PositiveState xbar)
+    (hfbar : massAction N κ xbar = 0) :
+    (∀ ε > 0, ∃ δ > 0, ∀ x0 : Fin d → ℝ, PositiveState x0 →
+      x0 - xbar ∈ GAC.stoichSubspace N → ‖x0 - xbar‖ < δ →
+      ∀ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x →
+        ∀ t : ℝ, 0 ≤ t → ‖x t - xbar‖ < ε) ∧
+    (∀ x0 : Fin d → ℝ, PositiveState x0 → x0 - xbar ∈ GAC.stoichSubspace N →
+      ∀ x : ℝ → (Fin d → ℝ), IsGlobalForwardSolution N κ x0 x →
+        Tendsto x atTop (nhds xbar))
+\end{Verbatim}
+Here the norm is Mathlib's norm on \lean{Fin d → ℝ}, the maximum norm. The two conjuncts are
+Corollary~\ref{cor:stability}(a) and (b).
 
-Five files were written for the results of this paper. Line counts are for commit \lean{8921d6b}, first
-in total and then without comments and blank lines.
+\subsection{Correspondence with the paper}\label{sec:corr}
+
+Table~\ref{tab:corr} lists, for each numbered result, the Lean declarations that state or prove it
+and who wrote them. The file and line of each declaration at the pinned commits are recorded in
+\leanpath{docs/PAPER_MAPPING.md} in the repository. The formal proof follows Section~\ref{sec:proof},
+with the following departures.
+
 \begin{itemize}[leftmargin=1.5em]
-\item \lean{lean/DZGAC/Bridge.lean} (155 lines; 84 without comments): Definition~\ref{def:translation}
-  and Lemma~\ref{lem:bridge}.
-\item \lean{lean/DZGAC/Main.lean} (66 lines; 22 without comments): the main theorem. Its proof is two
-  steps: \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} applied to \lean{toCRNT N}, then
-  \lean{isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} and
-  \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}.
-\item \lean{lean/DZGAC/Stability.lean} (245 lines; 164 without comments):
-  Proposition~\ref{prop:cb-stability}. Its declarations are placed in the namespace \lean{GAC}, next to
-  the upstream notion \lean{GAC.\allowbreak IsComplexBalanced}, but are written for this project; three short proofs
-  in it follow upstream proofs closely, and each says which one in its documentation.
-\item \lean{lean/DZGAC/StabilityDZ.lean} (55 lines; 22 without comments): Corollary~\ref{cor:stability},
-  with the same first step as the main theorem followed by
-  \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}.
-\item \lean{lean/DZGAC/Examples.lean} (87 lines; 55 without comments): Example~\ref{ex:cycle}.
+\item \emph{Step~1.} \texttt{crnt-lean} states Theorem~\ref{thm:dz-cb} for its own networks: the
+  species form a finite type, rate constants are bundled with their positivity, the deficiency is computed
+  in $\mathbb{Z}$, and complex balance is required at the complexes of the network only. The formal proof
+  of Lemma~\ref{lem:dz-rows}(c) goes through the identity of Remark~\ref{rem:dz-defect} rather than
+  through the count $s = n - \ell$. \texttt{crnt-lean} defines the entries of $A_\kappa$ by
+  an explicit formula and proves that they represent the kinetic map. Three steps are proved inside
+  larger declarations rather than stated separately: the strict positivity of an entry along a reaction,
+  used in the proof of Lemma~\ref{lem:dz-positive-kernel}, the invariance of the total mass of a linkage
+  class in the same proof, and the identity $\Psi(\exp p) = (b_\eta e^{\psi_\eta})_\eta$ in the proof of
+  Theorem~\ref{thm:dz-cb}.
+\item \emph{Step~2.} Lemma~\ref{lem:bridge}(b) is formalized for the stoichiometric subspace and for the
+  inclusion of the complexes of $\iota N$ in the listed complexes of $N$; the reason the linkage classes
+  need no separate lemma is given after the lemma. Corollary~\ref{cor:cb-state} is not a separate
+  declaration: its proof is the first step of the proofs of the main theorem and of the stability
+  corollary.
+\item \emph{Step~3.} The formal proof of Lemma~\ref{lem:regroup} regroups over the listed
+  complexes of the network, a finite superset of $\C$. Lemma~\ref{lem:class-invariance} is proved with the dual annihilator
+  of $S$ in place of $S^\perp$. Corollary~\ref{cor:container} has no complex-balanced declaration of its
+  own: the formal proof of Theorem~\ref{thm:shahguo} constructs the same container inside
+  \lean{IsComplexBalanced.\allowbreak global\_\allowbreak convergence}
+  (\leanpath{GAC/ComplexBalanced/Convergence.lean}, lines~139--153) and states the speed bound along
+  solutions; the stand-alone declaration with these conclusions,
+  \lean{exists\_\allowbreak compact\_\allowbreak class\_\allowbreak container}, assumes detailed balance.
+\item \emph{Step~4.} The functions $L_\eta$, $V$ and $D$ are formalized as total functions on $\R^d$
+  under Mathlib's convention $\log 0 = 0$; every step of the proof that needs the ordinary logarithm is
+  applied at positive states, so values outside $\Rpos$ never matter. Lemmas~\ref{lem:dissipation}
+  and~\ref{lem:zero-dissip} are each assembled from several declarations. The formal version of
+  Lemma~\ref{lem:descent} is proved under the hypothesis that $D \le 0$ on $\Rpos$ and then specialized.
+  In the proof of Theorem~\ref{thm:shahguo}, the cluster point of $x^{(1)}$ and the convergence in (d)
+  come from Mathlib's results on cluster points in compact sets rather than from subsequences.
+\item \emph{Stability.} The formal proof of Proposition~\ref{prop:cb-stability}(b) treats $d = 0$
+  separately, as Theorem~\ref{thm:persistence} assumes $d \ge 1$.
 \end{itemize}
-Together these are 608 lines, 347 without comments and blank lines. The file
-\lean{lean/DZGAC/Imports.lean} (15 lines) only checks that the two libraries elaborate together. No
-upstream file is copied or modified.
 
-\subsection{Correspondence with the paper}
+The following are not formalized: the reduction of Remark~\ref{rem:parallel}; the description of the equilibria and the explicit
+formula for $\bar x$ in Example~\ref{ex:cycle}, and Examples~\ref{ex:two-classes}--\ref{ex:hypotheses}; and the discussions in
+Sections~\ref{sec:hypotheses}--\ref{sec:limitations}. The barrier construction summarized after
+Theorem~\ref{thm:persistence} is formalized upstream and only summarized here.
 
-Table~\ref{tab:corr} lists, for each numbered result, the Lean declaration that states it.
-Declarations marked ``upstream'' are imported unchanged; those marked ``this work'' are in the files
-listed above.
-
-\begin{table}[ht]
-\centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}@{}}
+\caption{Numbered results and the Lean declarations that state or prove them, in whole or, where
+noted, in part. Names of \texttt{crnt-lean}
+declarations are relative to the namespace \lean{CRNT.Network} and all other names relative to
+\lean{GAC}, except names beginning with \lean{CRNT.}, \lean{GAC.} or \lean{DZGAC.}, which are full
+names. The last column says who wrote the declaration; ``this work'' means the files listed in
+Section~\ref{sec:scope}.}\label{tab:corr}\\
 \toprule
-Paper & Lean declaration & Source \\
+Paper & Lean declarations & Written by \\
 \midrule
-Theorem~\ref{thm:main}, \ref{thm:main-precise} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability} & this work \\
-Theorem~\ref{thm:dz-cb} & \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} & upstream \cite{CRNTLean} \\
-Theorem~\ref{thm:shahguo} & \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced} & upstream \cite{ShahGuo26} \\
+\endfirsthead
+\toprule
+Paper & Lean declarations & Written by \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Theorems~\ref{thm:main}, \ref{thm:main-precise} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability} & this work \\
+Theorem~\ref{thm:dz-cb} & \lean{exists\_\allowbreak isComplexBalanced} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-cb-kernel} & \lean{kineticMap\_\allowbreak complexMonomial\_\allowbreak apply}, \lean{isComplexBalanced\_\allowbreak iff\_\allowbreak kineticMap} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-kinetic} & \lean{kineticMap\_\allowbreak sum\_\allowbreak eq\_\allowbreak zero}, \lean{CRNT.\allowbreak PositiveKernel.\allowbreak kmat\_\allowbreak colsum}, \lean{CRNT.\allowbreak PositiveKernel.\allowbreak kmat\_\allowbreak offdiag\_\allowbreak nonneg}, \lean{CRNT.\allowbreak PositiveKernel.\allowbreak kmat\_\allowbreak diag\_\allowbreak lb}, \lean{CRNT.\allowbreak PositiveKernel.\allowbreak kmat\_\allowbreak blockdiag} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-stochastic} & \lean{CRNT.\allowbreak exists\_\allowbreak nonneg\_\allowbreak mulVec\_\allowbreak fixed\_\allowbreak invariant}, \lean{CRNT.\allowbreak pos\_\allowbreak of\_\allowbreak supportReaches\_\allowbreak pos} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-wr-linked} & \lean{WeaklyReversible.\allowbreak reaches\_\allowbreak of\_\allowbreak linked} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-positive-kernel} & \lean{CRNT.\allowbreak PositiveKernel.\allowbreak weaklyReversible\_\allowbreak exists\_\allowbreak positive\_\allowbreak kernelVector} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-incidence} & \lean{incidenceTranspose\_\allowbreak apply}, \lean{ker\_\allowbreak incidenceTranspose}, \lean{incidenceRank\_\allowbreak eq} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-rows} & \lean{complexTranspose\_\allowbreak apply}, \lean{stoichTranspose\_\allowbreak apply}, \lean{range\_\allowbreak stoichTranspose\_\allowbreak le}, \lean{finrank\_\allowbreak range\_\allowbreak stoichTranspose}, \lean{finrank\_\allowbreak range\_\allowbreak incidenceTranspose}, \lean{range\_\allowbreak stoichTranspose\_\allowbreak eq} & \texttt{crnt-lean} \\
+Remark~\ref{rem:dz-defect} & \lean{incidenceRank\_\allowbreak eq\_\allowbreak stoichRank\_\allowbreak add}, \lean{deficiencyInt\_\allowbreak eq\_\allowbreak finrank\_\allowbreak deficiencySubspace}, \lean{deficiencyZero\_\allowbreak iff\_\allowbreak deficiencySubspace\_\allowbreak eq\_\allowbreak bot} & \texttt{crnt-lean} \\
+Lemma~\ref{lem:dz-scaling} & \lean{kineticMap\_\allowbreak scale\_\allowbreak eq\_\allowbreak zero} & \texttt{crnt-lean} \\
 Definition~\ref{def:translation} & \lean{DZGAC.toCRNT}, \lean{DZGAC.toRates} & this work \\
 Lemma~\ref{lem:bridge}(a) & \lean{DZGAC.weaklyReversible\_\allowbreak toCRNT\_\allowbreak iff} & this work \\
-Lemma~\ref{lem:bridge}(b) & \lean{DZGAC.stoichSubspace\_\allowbreak toCRNT}, \lean{DZGAC.complexes\_\allowbreak toCRNT\_\allowbreak subset} (partly; see Section~\ref{sec:bridge}) & this work \\
+Lemma~\ref{lem:bridge}(b) & \lean{DZGAC.stoichSubspace\_\allowbreak toCRNT}, \lean{DZGAC.complexes\_\allowbreak toCRNT\_\allowbreak subset} (in part; see Section~\ref{sec:bridge}) & this work \\
 Lemma~\ref{lem:bridge}(c) & \lean{DZGAC.massActionVectorField\_\allowbreak toCRNT} & this work \\
 Lemma~\ref{lem:bridge}(d) & \lean{DZGAC.isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} & this work \\
-Proposition~\ref{prop:cb-stability}(a) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak of\_\allowbreak equilibrium} & this work \\
-Proposition~\ref{prop:cb-stability}(b) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak lyapunov\_\allowbreak stable} & this work \\
-Proposition~\ref{prop:cb-stability}(c) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} (second part) & this work \\
+Corollary~\ref{cor:cb-state} & first step of the proofs of the main theorem and of the stability corollary & this work \\
+Lemma~\ref{lem:regroup} & \lean{IsComplexBalanced.\allowbreak sum\_\allowbreak flux\_\allowbreak mul\_\allowbreak sub\_\allowbreak eq\_\allowbreak zero} & Shah--Guo \\
+Lemma~\ref{lem:cb-wr} & \lean{IsComplexBalanced.\allowbreak weaklyReversible} & Shah--Guo \\
+Theorem~\ref{thm:persistence} & \lean{GAC.Persistence.\allowbreak bounded\_\allowbreak persistent\_\allowbreak of\_\allowbreak weaklyReversible} & OpenAI, adapted by BitMiracle \\
+Lemma~\ref{lem:class-invariance} & \lean{sol\_\allowbreak mem\_\allowbreak class} & BitMiracle \\
+Corollary~\ref{cor:container} & inside \lean{IsComplexBalanced.\allowbreak global\_\allowbreak convergence}; detailed-balanced form \lean{exists\_\allowbreak compact\_\allowbreak class\_\allowbreak container} & Shah--Guo; BitMiracle \\
+Lemma~\ref{lem:hj-props} & \lean{lyap\_\allowbreak nonneg}, \lean{hasDerivAt\_\allowbreak lyap}, \lean{continuousAt\_\allowbreak dissip} & BitMiracle \\
+Lemma~\ref{lem:dissipation} & \lean{dissip\_\allowbreak eq\_\allowbreak sum}; \lean{dissip\_\allowbreak eq\_\allowbreak sum\_\allowbreak flux}, \lean{exp\_\allowbreak mul\_\allowbreak sub\_\allowbreak le\_\allowbreak exp\_\allowbreak sub\_\allowbreak exp}, \lean{exp\_\allowbreak mul\_\allowbreak sub\_\allowbreak lt\_\allowbreak exp\_\allowbreak sub\_\allowbreak exp}, \lean{IsComplexBalanced.\allowbreak dissip\_\allowbreak nonpos}, \lean{IsComplexBalanced.\allowbreak gap\_\allowbreak zero\_\allowbreak of\_\allowbreak dissip\_\allowbreak eq\_\allowbreak zero} & BitMiracle; Shah--Guo \\
+Lemma~\ref{lem:zero-dissip} & \lean{dissip\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak massAction\_\allowbreak eq\_\allowbreak zero}; \lean{IsComplexBalanced.\allowbreak gap\_\allowbreak zero\_\allowbreak of\_\allowbreak dissip\_\allowbreak eq\_\allowbreak zero}, \lean{IsComplexBalanced.\allowbreak massAction\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak gap} & BitMiracle; Shah--Guo \\
+Lemma~\ref{lem:uniqueness} & \lean{IsComplexBalanced.\allowbreak eq\_\allowbreak of\_\allowbreak equilibria} & Shah--Guo \\
+Lemma~\ref{lem:descent} & \lean{IsComplexBalanced.\allowbreak dissip\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak mapClusterPt} & Shah--Guo, adapted from BitMiracle \\
+Theorem~\ref{thm:shahguo} & \lean{global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}, \lean{IsComplexBalanced.\allowbreak global\_\allowbreak convergence} & Shah--Guo, adapted from BitMiracle \\
+Proposition~\ref{prop:cb-stability}(a) & \lean{IsComplexBalanced.\allowbreak of\_\allowbreak equilibrium} & this work \\
+Proposition~\ref{prop:cb-stability}(b) & \lean{IsComplexBalanced.\allowbreak lyapunov\_\allowbreak stable} & this work \\
+Proposition~\ref{prop:cb-stability}(c) & \lean{IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} (second part) & this work \\
 Corollary~\ref{cor:stability} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} & this work \\
-Example~\ref{ex:cycle} & \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability}, \lean{cycle\_\allowbreak weaklyReversible}, \lean{cycle\_\allowbreak deficiencyZero} & this work \\
+Example~\ref{ex:cycle} & \lean{DZGAC.Examples.\allowbreak cycle\_\allowbreak global\_\allowbreak stability}, \lean{DZGAC.Examples.\allowbreak cycle\_\allowbreak weaklyReversible}, \lean{DZGAC.Examples.\allowbreak cycle\_\allowbreak deficiencyZero} & this work \\
 Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} & not formalized & \\
-\bottomrule
-\end{tabular}
-\caption{Numbered results and the Lean declarations that state them.}
-\label{tab:corr}
-\end{table}
+\end{longtable}}
 
-\subsection{Verification}\label{sec:verification}
+\subsection{Verification and reproducibility}\label{sec:verification}
 
-The repository's continuous integration (GitHub Actions, workflow \lean{build.yml}) builds the project
-from a clean checkout, fails if the build log reports a declaration of this package that uses
-\lean{sorry}, and runs \lean{\#print axioms} on every declaration listed in \lean{lean/Audit.lean},
+The project is available at \url{https://github.com/hllqkb/deficiency-zero-gac}; the version described
+here is commit \lean{8921d6b}, and the Lean sources are unchanged in the commits after it. It pins
+Lean~4.34.1 in \leanpath{lean/lean-toolchain} and, in \leanpath{lean/lakefile.lean}, Mathlib at commit
+\lean{d13f23b723b8a846827a245b89c10fc7d3f11612}, \texttt{gac-complex-balanced} at commit
+\lean{b86bb99f347f8acd51f13a607a3beeee2dc3a667}, and \texttt{crnt-lean} at commit
+\lean{7386777488a41efd92e6abc2bccf889fb611660e}. Both libraries are thus built on one toolchain and one
+Mathlib. \texttt{crnt-lean} itself pins the Mathlib tag \lean{v4.34.0}; GitHub's comparison of the two
+shows that \lean{d13f23b} is \lean{v4.34.0} plus one commit that changes only the file
+\lean{lean-toolchain}, so both libraries are checked against the same Mathlib sources. In the
+\leanpath{lean/} directory, \lean{lake exe cache get} followed by \lean{lake build} compiles the project,
+and \lean{lake env lean Audit.lean} prints the axioms of the declarations listed in
+\leanpath{lean/Audit.lean}.
+
+The repository's continuous integration (GitHub Actions, workflow \lean{build.yml}) checks out the
+repository afresh, restores the directory \leanpath{lean/.lake}, which holds the built dependencies and
+the outputs of earlier builds, from a cache keyed by the lakefile and the toolchain, and runs
+\lean{lake build}, which rebuilds every module whose sources or imports changed. It fails if the build log reports a declaration of this package that uses
+\lean{sorry}, and runs \lean{\#print axioms} on every declaration listed in \leanpath{lean/Audit.lean},
 failing unless each reports exactly \lean{[propext, Classical.choice, Quot.sound]}.
 The run of this workflow on commit \lean{8921d6b} of the main branch, completed on 6~December~2026
 (\url{https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47625153174}), built 9,038 jobs without
 error, found no \lean{sorry} in this package, and printed exactly
 \lean{[propext, Classical.choice, Quot.sound]} for each of the ten declarations in
-\lean{lean/Audit.lean}: the main theorem
+\leanpath{lean/Audit.lean}: the main theorem
 \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}, the corollary
 \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class},
-the four declarations of \lean{lean/DZGAC/Stability.lean} (\lean{of\_\allowbreak equilibrium},
+the four declarations of \leanpath{lean/DZGAC/Stability.lean} (\lean{of\_\allowbreak equilibrium},
 \lean{lyapunov\_\allowbreak stable}, \lean{lyapunov\_\allowbreak stable\_\allowbreak in\_\allowbreak class} and
 \lean{asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}, each in the namespace
 \lean{GAC.\allowbreak IsComplexBalanced}), the example theorems
 \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability} and
 \lean{DZGAC.Examples.cycle\_\allowbreak deficiencyZero}, and the upstream theorems
 \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
-and \lean{CRNT.\allowbreak Network.\allowbreak deficiencyZeroTheorem}. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
-main theorem and the corollary also covers the upstream results their proofs use, including
-\lean{CRNT.Network.exists\_\allowbreak isComplexBalanced}. The workflow checks out the repository afresh
-and restores previously built dependencies from a cache keyed by the lakefile and the toolchain; the
-dependencies are pinned to the commits listed above.
-No independent kernel replay, for example with \lean{leanchecker}, has been run for this project.
+and \lean{CRNT.\allowbreak Network.\allowbreak deficiencyZeroTheorem}. Since \lean{\#print axioms}
+reports every axiom used transitively, the line for the main theorem and the corollary also covers the
+upstream results their proofs use, including every upstream declaration in Table~\ref{tab:corr} on
+which they depend. The dependencies are pinned to the commits listed above. A scan of the six Lean files of this project finds no \lean{sorry},
+\lean{admit}, \lean{axiom} declaration, \lean{unsafe} declaration, \lean{native\_decide},
+\lean{implemented\_by} or \lean{extern}. No independent kernel replay, for example with
+\lean{leanchecker}, has been run for this project.
 
 \paragraph{Trusted base.}
 We rely on Lean's kernel, on the Mathlib definitions used in the statement, and on the faithfulness of
 the definitions in the statement. The deficiency is \texttt{crnt-lean}'s, applied to the translated network
-$\iota N$; network, weak reversibility, vector field, stoichiometric subspace and global forward solution
-are those of OpenAI's model as used by Shah and Guo. The
+$\iota N$; network, weak reversibility, vector field and global forward solution are those of OpenAI's model
+as adapted by BitMiracle and used by Shah and Guo, and the stoichiometric subspace is BitMiracle's. The
 upstream proofs, in particular the roughly 7,900 lines of persistence modules \cite{BitMiracle26}, are
 trusted through the kernel check, not through a line-by-line review.
 P.~Huang checked the definitions used in the statement by hand against the classical definitions, as
 stated in Definitions~\ref{def:network}--\ref{def:solution}, in December 2026.
 
-\paragraph{Code availability.}
-The Lean development is at \url{https://github.com/hllqkb/deficiency-zero-gac} and is included with the
-arXiv version as ancillary files. The version described here is commit \lean{8921d6b}.
+% ===========================================================================
+\section{Examples and Discussion}\label{sec:discussion}
+% ===========================================================================
 
-% ===========================================================================
-\section{Examples}\label{sec:examples}
-% ===========================================================================
+\subsection{Examples}\label{sec:examples}
 
 Throughout, $\kappa_1, \kappa_2, \dots > 0$ are arbitrary, and lower-case letters denote the
 concentrations of the corresponding species.
@@ -695,7 +1430,7 @@ concentrations of the corresponding species.
 Consider $A \xrightarrow{\kappa_1} B \xrightarrow{\kappa_2} C \xrightarrow{\kappa_3} A$. There are $n = 3$
 complexes in $\ell = 1$ linkage class, $S = \{v : v_A + v_B + v_C = 0\}$ has $s = 2$, so $\delta = 0$,
 and the network is weakly reversible. The positive equilibria are the points with
-$\kappa_1 a = \kappa_2 b = \kappa_3 c$, and each is complex balanced. In the class $a + b + c = T$ the
+$\kappa_1 a = \kappa_2 b = \kappa_3 c$, and each is complex balanced. In the positive class $\{a + b + c = T\} \cap \R^3_{>0}$ the
 equilibrium is $\bar x = \lambda\,(\kappa_1^{-1}, \kappa_2^{-1}, \kappa_3^{-1})$ with
 $\lambda = T/(\kappa_1^{-1} + \kappa_2^{-1} + \kappa_3^{-1})$, and by Theorem~\ref{thm:main} every
 positive trajectory in the class converges to it. The network is not reversible, so it is not detailed
@@ -719,7 +1454,7 @@ but not reversible. Its positive equilibria are the points with
 a two-parameter family, and each is complex balanced. The quantities $c + d + e$ and
 $2a + b + 2d + e$ are conserved, and $S^\perp$ is spanned by $(0,0,1,1,1)$ and $(2,1,0,2,1)$. By
 Theorem~\ref{thm:main}, for all positive rate constants each positive class
-$\{c + d + e = T_1,\ 2a + b + 2d + e = T_2\}$ contains exactly one positive equilibrium and every
+$\{c + d + e = T_1,\ 2a + b + 2d + e = T_2\} \cap \R^5_{>0}$ contains exactly one positive equilibrium and every
 positive trajectory in it converges to that equilibrium. Applying Theorem~\ref{thm:shahguo} directly
 would first require exhibiting a complex-balanced state for the given rates, here for instance
 $a = c = 1$, $b = (\kappa_1/\kappa_2)^{1/2}$, $d = \kappa_3/\kappa_4$, $e = \kappa_3/(\kappa_5 b)$;
@@ -730,13 +1465,13 @@ Theorem~\ref{thm:main} needs only the structural hypotheses.
 Consider $A \underset{\kappa_2}{\overset{\kappa_1}{\rightleftharpoons}} 2A$, with $\dot a = \kappa_1 a - \kappa_2 a^2$.
 Here $n = 2$, $\ell = 1$, $s = 1$, so $\delta = 0$, and the network is weakly reversible. Theorem~\ref{thm:main}
 gives convergence of every positive trajectory to $\kappa_1/\kappa_2$, which is elementary for this
-logistic equation. We include it because it separates Theorem~\ref{thm:main} from the global attractor
-statements already in \texttt{crnt-lean} (Section~\ref{sec:prior}). The set $\{A\}$ is a siphon (every
+logistic equation. We include it because it has a critical siphon and no global flow on $\R$, which
+matters for some of the statements in \texttt{crnt-lean} discussed in Section~\ref{sec:prior}. The set $\{A\}$ is a siphon (every
 reaction producing $A$ consumes $A$), and there is no nonzero conservation law, so it is a critical
 siphon in the sense of \texttt{crnt-lean}. Moreover, from any $a(0) < 0$ the solution
-$a(t) = \kappa_1 a_0 e^{\kappa_1 t}/\bigl(\kappa_1 + \kappa_2 a_0 (e^{\kappa_1 t} - 1)\bigr)$ reaches
-$-\infty$ at the finite time $t = \kappa_1^{-1}\log\bigl(1 + \kappa_1/(\kappa_2 |a_0|)\bigr)$, so there is
-no global forward flow of the vector field on all of $\R$.
+$a(t) = \kappa_1 a_0 e^{\kappa_1 t}/\bigl(\kappa_1 + \kappa_2 a_0 (e^{\kappa_1 t} - 1)\bigr)$ tends to
+$-\infty$ as $t$ increases to $t_* = \kappa_1^{-1}\log\bigl(1 + \kappa_1/(\kappa_2 |a_0|)\bigr)$, so
+there is no global forward flow of the vector field on all of $\R$.
 \end{example}
 
 \begin{example}[The hypotheses matter]\label{ex:hypotheses}
@@ -758,21 +1493,31 @@ and Guo's network \lean{GAC.Sanity.cycle}, with weak reversibility proved in
 \lean{cycle\_\allowbreak weaklyReversible} and deficiency zero in \lean{cycle\_\allowbreak deficiencyZero}.
 The bound $s \ge 2$ in the latter comes from \texttt{crnt-lean}'s \lean{deficiencyZero\_\allowbreak of\_\allowbreak minor},
 applied to the $2 \times 2$ minor of the reactions $A \to B$, $B \to C$ and the species $A$, $B$, whose
-determinant is $1$. The explicit formula for $\bar x$ in Example~\ref{ex:cycle} and
-Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} are not formalized.
+determinant is $1$; the Lean proof certifies $\delta = 0$ from $n = 3$, $\ell \ge 1$ and this minor,
+without computing $\ell$ or $S$. That the cycle is not reversible and not detailed balanced for any
+rates is proved by Shah and Guo (\lean{GAC.Sanity.\allowbreak cycle\_\allowbreak not\_\allowbreak reversible},
+\lean{GAC.Sanity.\allowbreak cycle\_\allowbreak not\_\allowbreak detailedBalanced}). The description of the equilibria and the explicit formula for $\bar x$ in Example~\ref{ex:cycle},
+and Examples~\ref{ex:two-classes}--\ref{ex:hypotheses}, are not formalized.
 
-% ===========================================================================
-\section{Discussion}\label{sec:discussion}
-% ===========================================================================
+\subsection{Where the hypotheses are used}\label{sec:hypotheses}
 
-\subsection{What is new}
+Deficiency zero is used only in Step~1, through Lemma~\ref{lem:dz-rows}(c): it forces the row space of
+the stoichiometric matrix to fill the row space of the incidence matrix, so that the differences
+$\log b_{y'} - \log b_y$ prescribed by a positive kernel vector $b$ can be realized as
+$\langle y' - y, p\rangle$. Example~\ref{ex:hypotheses}(2) shows that complex balance can fail when
+$\delta = 1$: the two prescribed ratios are compatible only for special rates. Weak reversibility is
+used in Step~1 to obtain a positive kernel vector, and in Step~2 to translate the hypothesis; in
+Steps~3 and~4 it is not a hypothesis but a consequence of complex balance (Lemma~\ref{lem:cb-wr}),
+needed there to apply the persistence theorem. Positivity of the rate constants is used throughout.
+Example~\ref{ex:hypotheses}(1) shows that deficiency zero alone does not suffice.
 
-The mathematics of Theorem~\ref{thm:main} is a short deduction from known results, and it was stated
-before \cite[Remark~3.5]{OpenAIPersistence}; Corollary~\ref{cor:stability} is part of the classical
-deficiency zero theorem. What this paper adds is a single machine-checked theorem with only structural
-hypotheses, obtained by connecting two independently developed libraries, together with the bridge
-lemmas that carry the hypotheses from one library to the other and the complex-balanced state back, and
-a machine-checked proof of stability under the same hypotheses.
+Persistence is what separates global convergence from the classical local statement. The descent
+argument of Lemma~\ref{lem:descent} needs positivity along the trajectory, a speed bound and a positive
+cluster point; Corollary~\ref{cor:container} provides all three by confining the trajectory to a compact
+subset of $\Rpos$. Without such confinement the Horn--Jackson function alone does not exclude
+$\omega$-limit points on the boundary of the positive orthant \cite{SM00}, near which the dissipation can
+be arbitrarily small; BitMiracle discuss an example in which the dissipation tends to zero near a
+boundary equilibrium \cite[Section~5.2]{BitMiracle26}.
 
 \subsection{Prior formalizations and how we searched}\label{sec:prior}
 
@@ -784,22 +1529,48 @@ queries returned no arXiv results. We found the following.
 
 \begin{itemize}[leftmargin=1.5em]
 \item \texttt{crnt-lean} \cite{CRNTLean}, at the commit we use, proves the deficiency zero theorem's
-  existence and uniqueness of a complex-balanced equilibrium in each positive class. It also contains a
-  global attractor theorem for complex-balanced systems,
+  existence and uniqueness of a complex-balanced equilibrium in each positive class
+  (\lean{CRNT.\allowbreak Network.\allowbreak deficiencyZeroTheorem}). For a system with a positive
+  complex-balanced state it also proves: existence of a global forward solution from every positive
+  state, as the orbit of a semiflow it constructs
+  (\lean{omegaLimit\_\allowbreak relEntropy\_\allowbreak const\_\allowbreak of\_\allowbreak absorbed},
+  \leanpath{CRNT/Theorems/DeficiencyOne/ExistenceDynamical.lean}, line~59); convergence of every global
+  forward solution from a positive state of the class of a complex-balanced equilibrium $x^*$ to $x^*$
+  (\lean{complexBalanced\_\allowbreak trajectory\_\allowbreak converges},
+  \leanpath{CRNT/Dynamics/GlobalAttractorTheorem.lean}, line~1725); and uniqueness of the positive
+  equilibrium in each positive class
+  (\lean{complexBalanced\_\allowbreak uniqueGlobalEquilibrium\_\allowbreak in\_\allowbreak class}, line~1767 of
+  the same file). With the deficiency zero theorem these give conclusions (a)--(d) of
+  Theorem~\ref{thm:main-precise} for weakly reversible deficiency-zero networks, in \texttt{crnt-lean}'s
+  representation of networks. The library's test file \leanpath{test/SemanticCorrespondence.lean}
+  combines existence and convergence for a complex-balanced class in one theorem
+  (\lean{SemanticAudit.\allowbreak complexBalanced\_\allowbreak exists\_\allowbreak convergent\_\allowbreak solution},
+  line~11); we did not find a theorem stating the deficiency-zero combination. The test files record
+  only the three standard axioms for the convergence theorem (\leanpath{test/FieldMapAudit.lean},
+  lines~2153--2155) and for the test theorem (\leanpath{test/SemanticCorrespondence.lean},
+  lines~286--288); we found no such record for the existence and uniqueness theorems and have not
+  checked their axioms. The library also proves existence together with convergence of the constructed
+  orbit for weakly reversible networks with a positive complex-balanced state and a positive start in
+  its class under further hypotheses, for instance a single linkage class
+  (\lean{singleLinkageClass\_\allowbreak gac\_\allowbreak unconditional},
+  \leanpath{CRNT/Persistence/StronglyEndotacticConsequences.lean}, line~111), and, with the
+  complex-balanced state supplied by the deficiency zero theorem, for deficiency-zero networks without
+  critical siphons (\lean{gac\_\allowbreak of\_\allowbreak deficiencyZero\_\allowbreak decide},
+  \leanpath{CRNT/Decision/PersistenceCertified.lean}, line~56). Its global attractor theorem
   \lean{CRNT.Network.complexBalanced\_\allowbreak globalAttractor}
-  (\lean{CRNT/Dynamics/GlobalAttractorTheorem.lean}, line~1624); the library's axiom audit file records
-  only the three standard axioms for it (\lean{test/AxiomAudit.lean}, line~861), and its module
-  documentation attributes the core of the proof to Craciun's construction \cite{Craciun15}. That theorem
-  is stated for every \emph{global mass-action flow on the whole concentration space $\R^d$}: it quantifies
-  over all $\phi, \gamma$ satisfying \lean{IsMassActionFlow}, which requires a global forward solution from
-  every point of $\R^d$, including non-positive states (\lean{CRNT/Dynamics/GlobalPermanence.lean},
-  lines~32--37). It therefore asserts nothing about networks for which no such flow exists, such as
-  Example~\ref{ex:logistic}. Its deficiency-zero corollary
-  \lean{gac\_\allowbreak of\_\allowbreak deficiencyZero\_\allowbreak decide}
-  (\lean{CRNT/Decision/PersistenceCertified.lean}, line~56; axioms recorded at line~224 of the audit file)
-  constructs the flow, but assumes \lean{decide N.HasCriticalSiphon = false}, that is, that the network has
-  no critical siphon, which again excludes Example~\ref{ex:logistic}. All line numbers refer to commit
-  \lean{7386777}.
+  (\leanpath{CRNT/Dynamics/GlobalAttractorTheorem.lean}, line~1624) is stated for every global
+  mass-action flow on the whole concentration space $\R^d$ (\lean{IsMassActionFlow},
+  \leanpath{CRNT/Dynamics/GlobalPermanence.lean}, lines~32--37), and so says nothing about networks for
+  which no such flow exists, such as Example~\ref{ex:logistic}. For local behaviour,
+  \lean{complexBalanced\_\allowbreak locallyExponentiallyStable\_\allowbreak in\_\allowbreak class}
+  (\leanpath{CRNT/Equilibria/ComplexBalanceLinearStability.lean}, line~1147) gives local exponential
+  stability of a complex-balanced equilibrium within its class for weakly reversible networks, which
+  implies the Lyapunov stability in Corollary~\ref{cor:stability}(a); and
+  \lean{CRNT.\allowbreak Network.\allowbreak omegaLimit\_\allowbreak eq\_\allowbreak singleton\_\allowbreak of\_\allowbreak local}
+  (\leanpath{CRNT/Theorems/DeficiencyZero/AsymptoticStability.lean}, line~469) gives an $\omega$-limit
+  statement for positive starts in the class of $x^*$ whose relative entropy is below every coordinate of
+  $x^*$. Unqualified names here are in the namespace \lean{CRNT.Network}, and all line numbers refer to
+  commit \lean{7386777}.
 \item According to its documentation, the \texttt{atlas-lean} repository \cite{AtlasLean} proves
   existence and uniqueness of the positive equilibrium in each class for weakly reversible
   deficiency-zero networks, and local asymptotic stability relative to the class; the same documentation
@@ -813,20 +1584,32 @@ queries returned no arXiv results. We found the following.
 \item The two arXiv results for \texttt{"reaction network" "Lean 4"} concern stochastic mass-action systems
   \cite{PDZL26} and computation with reaction networks \cite{Ripple26}.
 \end{itemize}
-On this basis, and to our knowledge, no earlier formal development proves for every weakly reversible
-deficiency-zero network and every positive rate vector both that solutions from all positive states exist
-for all forward time and that they converge. The searches are not exhaustive.
+On this basis, the conclusions of Theorem~\ref{thm:main} were already derivable in \texttt{crnt-lean}
+by combining the theorems above, although we did not find the combination stated as one theorem.
+Theorem~\ref{thm:main} states it in the representation of OpenAI, BitMiracle and Shah and Guo, and its
+convergence part rests on their proof, through OpenAI's persistence theorem and the descent argument,
+rather than on \texttt{crnt-lean}'s. The searches are not exhaustive.
 
-\subsection{Limitations}
+\subsection{Limitations}\label{sec:limitations}
 
 \begin{itemize}[leftmargin=1.5em]
-\item The deficiency zero theorem also says that a network that is not weakly reversible has no positive
-  equilibrium and no positive periodic orbit for any rates. That half is not part of Theorem~\ref{thm:main}.
-\item Only mass-action kinetics with constant rates is covered.
+\item The deficiency zero theorem also says that a deficiency-zero network that is not weakly reversible
+  has no positive equilibrium and no positive periodic orbit for any rates. That half is not part of Theorem~\ref{thm:main}.
+\item Only mass-action kinetics with constant rates is covered, and only positive initial states.
 \item As explained in Section~\ref{sec:intro}, Theorem~\ref{thm:main} and Corollary~\ref{cor:stability}
   inherit the status of the upstream persistence proof, which has been machine checked but, to our
   knowledge, not refereed.
 \end{itemize}
+
+\section*{Code availability}
+
+The Lean~4 development of Section~\ref{sec:formal} is publicly available at
+\url{https://github.com/hllqkb/deficiency-zero-gac} under the Apache License~2.0 and will be included with the
+arXiv version as ancillary files. The Lean sources described here are those of commit \lean{8921d6b},
+which the run of Section~\ref{sec:verification} checked; they are unchanged in later commits.
+Section~\ref{sec:verification} gives the commands that reproduce the check. The file
+\leanpath{docs/PAPER_MAPPING.md}, added to the repository with this version of the paper, gives the
+location of every declaration in Table~\ref{tab:corr}.
 
 {\small The Lean code and a first draft of this paper were written with Claude (Anthropic). The authors
 checked the definitions and statements, rely on Lean's kernel for the formal proofs, and take full

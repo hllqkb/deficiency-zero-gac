@@ -9,10 +9,15 @@ converges to it.
 
 **Status.** The main theorem `DZGAC.deficiency_zero_global_stability`, the stability corollary
 `DZGAC.deficiency_zero_asymptotically_stable_in_class` and the example
-`DZGAC.Examples.cycle_global_stability` are proved. CI builds them from a clean checkout, fails on
+`DZGAC.Examples.cycle_global_stability` are proved. CI builds them (dependencies restored from a cache), fails on
 any `sorry`, and checks that every declaration in [`lean/Audit.lean`](lean/Audit.lean) depends
 only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The badge above shows the result
 on `main`.
+
+**Paper.** *Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems*
+(J. Liu, P. Huang), source in [`paper/main.tex`](paper/main.tex). The `Paper` workflow builds the
+PDF and the arXiv source package as artifacts; Section 4 of the paper maps every numbered result to
+the Lean declarations here and in the two dependencies.
 
 The mathematics is classical: it is the deficiency-zero theorem (Horn, Jackson, Feinberg)
 combined with the global attractor theorem for complex-balanced systems. What this repository
