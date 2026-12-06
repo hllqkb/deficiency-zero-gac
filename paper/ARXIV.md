@@ -13,7 +13,7 @@
 | 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 8921d6b | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文（第 5.3 节对 crnt-lean 的描述（12-06 重写前是第 6.2 节）已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
 | 7 | ~~第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`~~ **已完成**（12-06）：横幅已关 | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
-| 8 | 找到 cs 方向的背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
+| 8 | 找到 cs 方向的背书人，或由已在计算机类有背书的合作者来提交（第 5 节；12-07 核过：只有点提交的账号需要背书） | 作者 | 收到至少一个正面背书，或改由合作者提交 |
 | 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
 | 10 | ~~投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号~~ **12-07 又查了一次：还没有**（arXiv API 按标题和作者都搜不到，他们仓库 README 仍写「The arXiv version is forthcoming」），参考文献 `ShahGuo26` 照旧引仓库和提交。真正点 Submit 前再搜一次，有就换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
 | 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 5.3 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
@@ -139,12 +139,18 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 4. 给合适的人发背书请求邮件，附稿子；不要群发，也不要反复催同一个人；
 5. 有导师或认识的老师、同学在 arXiv cs 类发过文章的，优先找他们（arXiv 原话建议研究生找导师）。
 
+**只有点提交的那个账号需要背书（12-07 核 info.arxiv.org/help/endorsement.html）。** 原话："arXiv requires that users be endorsed before submitting their first paper to arXiv or a new category"，背书挂在账号上，不挂在论文上；合作者不需要各自有背书，作者列表照常填两人、顺序不变。所以最省事的路是让已经能在计算机类投稿的合作者来提交。自动背书只有一条路：学校邮箱，加上认领过一篇合作者投的论文；刘江涛在 arXiv 上还没有论文，这条走不通。
+
+**BitMiracle 那篇怎么过的（12-07 查 arXiv 摘要页和 API）。** 摘要页 Submission history 写的提交人是 Haoran Lv。arXiv 上同名作者另有 16 篇：15 篇计算机类（cs.RO、cs.CV、cs.AI、cs.CL 等，最早 2025-07），1 篇 physics.optics（2023）。如果是同一个人，他的账号早就在计算机类有背书，投 cs.LO 不用另找人。背书人是谁 arXiv 不公开，是不是同一个人也查不到。
+
 找人的顺序（草稿在 wiki `archive/files/2026-12-06-paper-arxiv-drafts.md`）：
 
-1. Pengtao Huang 实验室的老师或同学里，近 5 年（且 3 个月以前）在 arXiv cs 类发过文章的人。
-2. Ripple arXiv:2607.13531（主类 cs.LO，2026-07 提交，已满 3 个月）的作者 H.-L. Chen、X. Huang：做化学反应网络计算的 Lean 形式化，和本文最近，本文引了。
-3. 其他在 cs.LO 发过 Lean 形式化文章的作者，按摘要页「Which authors of this paper are endorsers?」核资格后再找。
-4. **不能靠 BitMiracle arXiv:2610.30808**：它 2026-10-22 提交，到 12-06 不满 3 个月，按规则不算数。作者里只有同名的 Haoran Lv 另有 cs 文章，是不是同一人查不到；要找他，也得他另有满 3 个月的 cs 文章，并在摘要页核过资格。
+1. 先问 Pengtao Huang 本人有没有 arXiv 计算机类论文、账号是否已在计算机类有背书。有的话由他登录提交，就不用找背书人（他是共同一作，作者顺序照填）。
+2. Pengtao Huang 实验室的老师或同学里，近 5 年（且 3 个月以前）在 arXiv cs 类发过文章的人。
+3. 刘江涛工作单位里，近 5 年（且 3 个月以前）在 arXiv 计算机类（如 cs.CV、cs.GR）发过论文、又认识他的同事。按第 5 节开头的推断，计算机类是一个背书域，cs.CV 的作者也能给 cs.LO 背书，以投稿页面提示为准。
+4. Ripple arXiv:2607.13531（主类 cs.LO，2026-07 提交，已满 3 个月）的作者 H.-L. Chen、X. Huang：做化学反应网络计算的 Lean 形式化，和本文最近，本文引了。
+5. 其他在 cs.LO 发过 Lean 形式化文章的作者，按摘要页「Which authors of this paper are endorsers?」核资格后再找。
+6. **不能靠 BitMiracle arXiv:2610.30808**：它 2026-10-22 提交，到 12-06 不满 3 个月，按规则不算数。作者里只有同名的 Haoran Lv 另有 cs 文章，是不是同一人查不到；要找他，也得他另有满 3 个月的 cs 文章，并在摘要页核过资格。
 
 原来按 math.DS 列的 Craciun（arXiv:1501.02860，math.DS）和 arXiv:2611.36789（math.PR，2026-11 提交）是数学域，主类改 cs.LO 后不能用来背书。
 
