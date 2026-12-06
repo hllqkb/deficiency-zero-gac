@@ -1,5 +1,5 @@
-% Global convergence of weakly reversible deficiency-zero mass-action systems:
-% an end-to-end machine-checked proof.
+% A machine-checked proof of global convergence for weakly reversible
+% deficiency-zero mass-action systems.
 %
 % Compile with pdflatex (arXiv: "compiler": "pdflatex"). No BibTeX run is needed.
 % CI (.github/workflows/paper.yml) builds the PDF and the arXiv source tarball.
@@ -7,7 +7,8 @@
 % BEFORE SUBMITTING (see paper/ARXIV.md for the full checklist):
 %  - Every \TODO must be gone. CI prints the remaining count in the job summary.
 %  - Set \draftbannerfalse only after the Lean CI run on main passes with the main
-%    theorem in lean/Audit.lean, and the run link is filled in Section 4.
+%    theorem and the stability corollary in lean/Audit.lean, the run link is filled in
+%    Section 4, and P. Huang has finished the review described in the Acknowledgements.
 %  - Every author must read every sentence. arXiv holds each author responsible for
 %    all content, however it was produced.
 
@@ -36,7 +37,8 @@
 \newcommand{\TODO}[1]{\stepcounter{todocount}\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 \AtEndDocument{\typeout{TODO-COUNT: \arabic{todocount}}}
 
-% Author block (decided on 5 December 2026: two authors, in this order, no e-mail addresses).
+% Author block (decided on 5 December 2026: two authors, in this order, no e-mail addresses;
+% 6 December 2026: joint first authors, marked by the footnote on both names).
 
 % ---------------------------------------------------------------------------
 % Notation
@@ -83,14 +85,15 @@
 \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{fontsize=\small,frame=single,framesep=6pt}
 
 \hypersetup{
-  pdftitle={Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof},
+  pdftitle={A machine-checked proof of global convergence for weakly reversible deficiency-zero mass-action systems},
   pdfauthor={Jiangtao Liu, Pengtao Huang},
   pdfkeywords={deficiency zero theorem, global attractor conjecture, mass-action kinetics, complex balance, Lean, formal verification}
 }
 
-\title{Global convergence of weakly reversible deficiency-zero mass-action systems: an end-to-end machine-checked proof}
-\author{Jiangtao Liu\\ Jiangxi Agricultural University, Nanchang, China
-  \and Pengtao Huang\\ Xiamen University, Xiamen, China}
+\title{A machine-checked proof of global convergence for weakly reversible deficiency-zero mass-action systems}
+\author{Jiangtao Liu\thanks{These authors contributed equally to this work and are joint first authors.}\\
+  Jiangxi Agricultural University, Nanchang, China
+  \and Pengtao Huang\footnotemark[1]\\ Xiamen University, Xiamen, China}
 \date{December 2026}
 
 \begin{document}
@@ -101,35 +104,32 @@
 \begin{center}
 \fcolorbox{red}{white}{\parbox{0.92\linewidth}{\small
 \textbf{Draft, not yet submitted.} Before submission, P.~Huang completes the review of the definitions
-and of the manuscript described in the contributions note. The Lean claims are backed by the
-continuous-integration run cited in Section~\ref{sec:verification}.}}
+and of the manuscript described in the Acknowledgements, including the statement of
+Corollary~\ref{cor:stability}. The Lean claims are backed by the continuous-integration run cited in
+Section~\ref{sec:verification}.}}
 \end{center}
 \fi
 
 \begin{abstract}
-We give a Lean~4 proof that every weakly reversible mass-action system of deficiency zero, for every
-choice of positive rate constants, has exactly one positive equilibrium in each positive stoichiometric
-compatibility class, and that from every positive initial state a solution exists for all forward time
-and every such solution converges to that equilibrium. Mathematically this is a known consequence of two results: the
-deficiency zero theorem of Horn, Jackson and Feinberg, which makes every such system complex balanced,
-and the global attractor theorem for complex-balanced systems. Both have recently been formalized in
-Lean, in independent libraries that use different definitions of reaction networks, rate constants and
-complex balance. The crnt-lean library proves the existence part of the deficiency zero theorem, and the
-development of Shah and Guo, built on formalizations by BitMiracle AI Lab and OpenAI, proves global
-convergence for complex-balanced systems. Our contribution is the bridge between the two libraries and
-the resulting single theorem, whose only hypotheses are weak reversibility, deficiency zero and
-positivity of the rates. The bridge views each network of the Shah--Guo development as a crnt-lean
-network with the same reactions, and shows that the two libraries' notions of weak reversibility,
-mass-action vector field, stoichiometric subspace and complex balance agree under this identification.
-The main theorem builds from a clean checkout in continuous integration and depends only on Lean's
-three standard axioms.
-To our knowledge no earlier formal development proves, for all weakly reversible deficiency-zero
-networks, both global existence of positive solutions and their convergence; we list the searches behind
-this statement. The proof relies on the upstream formalization of boundedness and persistence, which we
-check only through Lean's kernel.
+We give a Lean~4 proof that every weakly reversible mass-action system of deficiency zero, for all
+positive rate constants, has exactly one positive equilibrium in each positive stoichiometric
+compatibility class, that solutions from every positive initial state exist for all forward time and
+converge to that equilibrium, and that the equilibrium is asymptotically stable relative to its class.
+Mathematically this follows from known results, formalized in two independent Lean libraries with
+different definitions: crnt-lean proves that such systems have a positive complex-balanced state, the
+existence part of the deficiency zero theorem of Horn, Jackson and Feinberg, and the development of Shah
+and Guo, built on work of BitMiracle AI Lab and OpenAI, proves the global attractor theorem for
+complex-balanced systems. Our main contribution is a bridge between the two libraries. It identifies each
+Shah--Guo network with the crnt-lean network that has the same reactions; under this identification weak
+reversibility, the stoichiometric subspace and the mass-action vector field agree, and complex balance in
+the sense of crnt-lean implies complex balance in the sense of Shah and Guo. For stability we formalize a
+Lyapunov argument for complex-balanced systems. The resulting theorems assume only weak reversibility,
+deficiency zero and positive rates, build from a clean checkout in continuous integration, and depend
+only on Lean's three standard axioms.
 \end{abstract}
 
 \noindent\textit{2020 Mathematics Subject Classification.} Primary 34D23; Secondary 37N25, 92C45, 80A30, 68V20.\\
+\textit{ACM class.} F.4.1.\\
 \textit{Keywords.} deficiency zero theorem, global attractor conjecture, chemical reaction networks,
 mass-action kinetics, complex balance, formal verification, Lean.
 
@@ -196,26 +196,33 @@ theorem precisely, in the conventions of the Lean statement.
 \item A Lean theorem stating Theorem~\ref{thm:main}, with the hypotheses above and nothing else
   (Section~\ref{sec:formal}).
 \item A bridge between \texttt{crnt-lean} and the Shah--Guo development: a translation of networks and
-  rate constants, and proofs that the two libraries' notions of weak reversibility, mass-action vector
-  field, stoichiometric subspace and complex balance agree under it (Section~\ref{sec:bridge}). The bridge is not specific
-  to deficiency zero: any result of \texttt{crnt-lean} that produces a complex-balanced state can be
-  passed to the global attractor theorem the same way.
+  rate constants, proofs that the two libraries' notions of weak reversibility, mass-action vector field
+  and stoichiometric subspace agree under it, and a proof that a state that is complex balanced in the
+  sense of \texttt{crnt-lean} is complex balanced in the sense of Shah and Guo (Section~\ref{sec:bridge}).
+  The last statement goes in one direction, the one the proof needs. The bridge is not specific to
+  deficiency zero: any result of \texttt{crnt-lean} that produces a complex-balanced state can be passed
+  to the global attractor theorem the same way.
+\item A Lean proof that every positive equilibrium of a complex-balanced system is Lyapunov stable and
+  asymptotically stable relative to its class, and through the bridge the same for weakly reversible
+  deficiency-zero systems (Corollary~\ref{cor:stability}). Together with Theorem~\ref{thm:main} this
+  covers the conclusions of the classical deficiency zero theorem for weakly reversible networks.
 \item Worked examples, including a weakly reversible deficiency-zero network about which the global
   attractor statements already in \texttt{crnt-lean} say nothing (Section~\ref{sec:examples}).
 \end{enumerate}
 
 \paragraph{Scope of the claim.}
 A machine-checked proof is as trustworthy as Lean's kernel and the faithfulness of the definitions in
-its statement. The proof of Theorem~\ref{thm:main} depends on the upstream formalization of boundedness
-and persistence \cite{OpenAIPersistence}. Read literally, that theorem settles the boundedness and
-persistence conjectures for weakly reversible mass-action systems. As far as we know it has not appeared
+its statement. The proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:stability} depend on the
+upstream formalization of boundedness and persistence \cite{OpenAIPersistence}. Read literally, that
+upstream theorem settles the boundedness and persistence conjectures for weakly reversible mass-action systems. As far as we know it has not appeared
 in a refereed venue; Shah and Guo likewise report that they checked its statement but did not review its
 proof beyond the kernel check \cite[Section~5]{ShahGuo26}. We have checked that the upstream statements
 we use say what we need, and we rely on the kernel for their proofs.
 
 \paragraph{Organization.}
 Section~\ref{sec:statement} fixes definitions and states the main theorem. Section~\ref{sec:proof}
-proves it from the two upstream theorems and the bridge. Section~\ref{sec:formal} describes the Lean
+proves it from the two upstream theorems and the bridge, and derives the stability corollary.
+Section~\ref{sec:formal} describes the Lean
 development and its verification, with a table matching the numbered results here to Lean declarations.
 Section~\ref{sec:examples} gives examples, and Section~\ref{sec:discussion} discusses prior formalizations
 and limitations.
@@ -304,8 +311,7 @@ ones. (2) Existence of a solution is a separate conclusion (c), so (d) cannot ho
 (3) The conclusion (d) quantifies over all global forward solutions, so it does not rely on uniqueness
 of solutions. (4) The conclusions are those of the Shah--Guo theorem (Theorem~\ref{thm:shahguo}); only
 the hypotheses differ, from ``complex balanced at some positive state'' to ``weakly reversible and of
-deficiency zero''. (5) Theorem~\ref{thm:main-precise} does not assert Lyapunov stability of $\bar x$
-within its class.
+deficiency zero''. (5) Stability of $\bar x$ is stated separately, in Corollary~\ref{cor:stability}.
 \end{remark}
 
 The Lean statement is reproduced in Section~\ref{sec:formal-statement}.
@@ -318,7 +324,7 @@ The proof has three steps: deficiency zero gives a complex-balanced state, a res
 \texttt{crnt-lean} for its own notion of network (Section~\ref{sec:step-cb}); the complex-balanced
 global attractor theorem gives the conclusions (Section~\ref{sec:step-gac}); and a translation between
 the two notions of network carries the hypotheses of the first step and its output to the second
-(Section~\ref{sec:bridge}).
+(Section~\ref{sec:bridge}). Section~\ref{sec:stability} derives stability of the equilibrium.
 
 \subsection{Step 1: deficiency zero gives complex balance}\label{sec:step-cb}
 
@@ -451,6 +457,75 @@ zero theorem, which \texttt{crnt-lean} also proves, is not needed: uniqueness of
 in each class comes from Theorem~\ref{thm:shahguo}.
 \end{remark}
 
+\subsection{Stability}\label{sec:stability}
+
+On $\R^d$ we use the maximum norm $\|\cdot\|$, which is the norm of the Lean statements; since all norms
+on $\R^d$ are equivalent, the stability notions below do not depend on this choice.
+
+\begin{proposition}\label{prop:cb-stability}
+Let $N$ be a reaction network, let $\kappa_e > 0$ for all $e \in E$, suppose the system is complex
+balanced at some $c \in \Rpos$, and let $\bar x \in \Rpos$ with $f_\kappa(\bar x) = 0$.
+\begin{enumerate}[label=(\alph*)]
+\item The system is complex balanced at $\bar x$.
+\item For every $\varepsilon > 0$ there is $\delta > 0$ such that every global forward solution $x$
+  starting at a point $x_0 \in \Rpos$ with $\|x_0 - \bar x\| < \delta$ satisfies
+  $\|x(t) - \bar x\| < \varepsilon$ for all $t \ge 0$.
+\item Every global forward solution starting at a point $x_0 \in \Rpos$ with $x_0 - \bar x \in S$
+  converges to $\bar x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) This is due to Horn and Jackson \cite{HJ72}. In the Lean proof, lemmas of Shah and Guo
+\cite{ShahGuo26} show that at a positive equilibrium the quantity
+$\langle y'_e - y_e, \log \bar x - \log c\rangle$ vanishes for every reaction $e$, where the logarithm
+is taken componentwise. Hence $\kappa_e \bar x^{y_e} = \kappa_e c^{y_e} \exp\langle \eta, \log \bar x
+- \log c\rangle$ whenever $\eta$ is the source or the target of $e$, and both sides of \eqref{eq:cb}
+at $\eta$ for the state $\bar x$ are the corresponding sides for $c$ multiplied by the same factor.
+
+(b) By (a), the Horn--Jackson function centred at $\bar x$,
+$V(x) = \sum_i \bigl(x_i(\log x_i - \log \bar x_i) - x_i + \bar x_i\bigr)$, does not increase along
+solutions that stay in $\Rpos$ \cite{ShahGuo26}, and OpenAI's persistence theorem
+\cite{OpenAIPersistence} keeps every global forward solution from a positive state in $\Rpos$. On
+$\Rpos$, $V \ge 0$ with equality only at $\bar x$. Choose $0 < r \le \varepsilon$ such that the closed
+ball of radius $r$ around $\bar x$ lies in $\Rpos$; then $V$ has a positive minimum $m$ on the sphere of
+radius $r$. Choose $0 < \delta \le r$ such that $V < m$ on the ball of radius $\delta$. A solution
+starting in that ball keeps $V < m$, so by the intermediate value theorem it never reaches the sphere,
+and it stays within $r \le \varepsilon$ of $\bar x$.
+
+(c) By Theorem~\ref{thm:shahguo}, the class of $x_0$ contains exactly one positive equilibrium, and
+every global forward solution from $x_0$ converges to it. Since $\bar x - x_0 \in S$, that equilibrium
+is $\bar x$.
+\end{proof}
+
+\begin{corollary}[Stability]\label{cor:stability}
+Let $N$ be a reaction network that is weakly reversible and has deficiency zero, let $\kappa_e > 0$ for
+all $e \in E$, and let $\bar x \in \Rpos$ with $f_\kappa(\bar x) = 0$; for instance, $\bar x$ is the
+equilibrium given by Theorem~\ref{thm:main} in some positive compatibility class. Then $\bar x$ is
+asymptotically stable relative to its class:
+\begin{enumerate}[label=(\alph*)]
+\item for every $\varepsilon > 0$ there is $\delta > 0$ such that every global forward solution $x$
+  starting at a point $x_0 \in \Rpos$ with $x_0 - \bar x \in S$ and $\|x_0 - \bar x\| < \delta$
+  satisfies $\|x(t) - \bar x\| < \varepsilon$ for all $t \ge 0$;
+\item every global forward solution starting at a point $x_0 \in \Rpos$ with $x_0 - \bar x \in S$
+  converges to $\bar x$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+As in the proof of Theorem~\ref{thm:main-precise}, Lemma~\ref{lem:bridge}(a), (b) and (d) and
+Theorem~\ref{thm:dz-cb} show that $N$ is complex balanced at some $c \in \Rpos$.
+Proposition~\ref{prop:cb-stability}(b), restricted to initial states in the class of $\bar x$, gives (a),
+and Proposition~\ref{prop:cb-stability}(c) gives (b).
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:cb-stability}(b) gives Lyapunov stability with respect to all positive initial
+states, not only those in the class of $\bar x$. The Lean statement of Corollary~\ref{cor:stability} has
+only the class-relative form, which is the form of the classical deficiency zero theorem; the stronger
+form is formalized at the complex-balanced level only.
+\end{remark}
+
 % ===========================================================================
 \section{Lean formalization}\label{sec:formal}
 % ===========================================================================
@@ -512,9 +587,9 @@ With these readings the first three conjuncts say that $\bar x$ is a positive eq
 $x_0 + S$, the fourth that it is the only one, and the last two are Theorem~\ref{thm:main-precise}(c)
 and (d).
 
-\subsection{The bridge}
+\subsection{Files written for this project}
 
-Three files were written for Theorem~\ref{thm:main}. Line counts are for commit \lean{d6de2f8}, first
+Five files were written for the results of this paper. Line counts are for commit \lean{8921d6b}, first
 in total and then without comments and blank lines.
 \begin{itemize}[leftmargin=1.5em]
 \item \lean{lean/DZGAC/Bridge.lean} (155 lines; 84 without comments): Definition~\ref{def:translation}
@@ -523,16 +598,24 @@ in total and then without comments and blank lines.
   steps: \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced} applied to \lean{toCRNT N}, then
   \lean{isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} and
   \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}.
+\item \lean{lean/DZGAC/Stability.lean} (245 lines; 164 without comments):
+  Proposition~\ref{prop:cb-stability}. Its declarations are placed in the namespace \lean{GAC}, next to
+  the upstream notion \lean{GAC.\allowbreak IsComplexBalanced}, but are written for this project; three short proofs
+  in it follow upstream proofs closely, and each says which one in its documentation.
+\item \lean{lean/DZGAC/StabilityDZ.lean} (55 lines; 22 without comments): Corollary~\ref{cor:stability},
+  with the same first step as the main theorem followed by
+  \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}.
 \item \lean{lean/DZGAC/Examples.lean} (87 lines; 55 without comments): Example~\ref{ex:cycle}.
 \end{itemize}
-Together these are 308 lines, 161 without comments and blank lines. The file
+Together these are 608 lines, 347 without comments and blank lines. The file
 \lean{lean/DZGAC/Imports.lean} (15 lines) only checks that the two libraries elaborate together. No
 upstream file is copied or modified.
 
 \subsection{Correspondence with the paper}
 
 Table~\ref{tab:corr} lists, for each numbered result, the Lean declaration that states it.
-Declarations marked ``upstream'' are imported unchanged.
+Declarations marked ``upstream'' are imported unchanged; those marked ``this work'' are in the files
+listed above.
 
 \begin{table}[ht]
 \centering\small
@@ -548,6 +631,10 @@ Lemma~\ref{lem:bridge}(a) & \lean{DZGAC.weaklyReversible\_\allowbreak toCRNT\_\a
 Lemma~\ref{lem:bridge}(b) & \lean{DZGAC.stoichSubspace\_\allowbreak toCRNT}, \lean{DZGAC.complexes\_\allowbreak toCRNT\_\allowbreak subset} (partly; see Section~\ref{sec:bridge}) & this work \\
 Lemma~\ref{lem:bridge}(c) & \lean{DZGAC.massActionVectorField\_\allowbreak toCRNT} & this work \\
 Lemma~\ref{lem:bridge}(d) & \lean{DZGAC.isComplexBalanced\_\allowbreak of\_\allowbreak toCRNT} & this work \\
+Proposition~\ref{prop:cb-stability}(a) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak of\_\allowbreak equilibrium} & this work \\
+Proposition~\ref{prop:cb-stability}(b) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak lyapunov\_\allowbreak stable} & this work \\
+Proposition~\ref{prop:cb-stability}(c) & \lean{GAC.\allowbreak IsComplexBalanced.\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} (second part) & this work \\
+Corollary~\ref{cor:stability} & \lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class} & this work \\
 Example~\ref{ex:cycle} & \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability}, \lean{cycle\_\allowbreak weaklyReversible}, \lean{cycle\_\allowbreak deficiencyZero} & this work \\
 Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} & not formalized & \\
 \bottomrule
@@ -562,18 +649,22 @@ The repository's continuous integration (GitHub Actions, workflow \lean{build.ym
 from a clean checkout, fails if the build log reports a declaration of this package that uses
 \lean{sorry}, and runs \lean{\#print axioms} on every declaration listed in \lean{lean/Audit.lean},
 failing unless each reports exactly \lean{[propext, Classical.choice, Quot.sound]}.
-The run of this workflow on commit \lean{d6de2f8} of the main branch, completed on 5~December~2026
-(\url{https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47536676505}), built 9,037 jobs without
+The run of this workflow on commit \lean{8921d6b} of the main branch, completed on 6~December~2026
+(\url{https://github.com/hllqkb/deficiency-zero-gac/actions/runs/47625153174}), built 9,038 jobs without
 error, found no \lean{sorry} in this package, and printed exactly
-\lean{[propext, Classical.choice, Quot.sound]} for each of the nine declarations in
-\lean{lean/Audit.lean}. Those used in this paper are the main theorem
-\lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}, the example theorems
+\lean{[propext, Classical.choice, Quot.sound]} for each of the ten declarations in
+\lean{lean/Audit.lean}: the main theorem
+\lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak global\_\allowbreak stability}, the corollary
+\lean{DZGAC.deficiency\_\allowbreak zero\_\allowbreak asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class},
+the four declarations of \lean{lean/DZGAC/Stability.lean} (\lean{of\_\allowbreak equilibrium},
+\lean{lyapunov\_\allowbreak stable}, \lean{lyapunov\_\allowbreak stable\_\allowbreak in\_\allowbreak class} and
+\lean{asymptotically\_\allowbreak stable\_\allowbreak in\_\allowbreak class}, each in the namespace
+\lean{GAC.\allowbreak IsComplexBalanced}), the example theorems
 \lean{DZGAC.Examples.cycle\_\allowbreak global\_\allowbreak stability} and
 \lean{DZGAC.Examples.cycle\_\allowbreak deficiencyZero}, and the upstream theorems
 \lean{GAC.global\_\allowbreak attractor\_\allowbreak conjecture\_\allowbreak complex\_\allowbreak balanced}
-and \lean{CRNT.Network.deficiencyZeroTheorem}; the other four concern a separate result that this paper
-does not discuss. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
-main theorem also covers the upstream results its proof uses, including
+and \lean{CRNT.\allowbreak Network.\allowbreak deficiencyZeroTheorem}. Since \lean{\#print axioms} reports every axiom used transitively, the line for the
+main theorem and the corollary also covers the upstream results their proofs use, including
 \lean{CRNT.Network.exists\_\allowbreak isComplexBalanced}. The workflow checks out the repository afresh
 and restores previously built dependencies from a cache keyed by the lakefile and the toolchain; the
 dependencies are pinned to the commits listed above.
@@ -591,7 +682,7 @@ stated in Definitions~\ref{def:network}--\ref{def:solution}, in December 2026.
 
 \paragraph{Code availability.}
 The Lean development is at \url{https://github.com/hllqkb/deficiency-zero-gac} and is included with the
-arXiv version as ancillary files. The version described here is commit \lean{d6de2f8}.
+arXiv version as ancillary files. The version described here is commit \lean{8921d6b}.
 
 % ===========================================================================
 \section{Examples}\label{sec:examples}
@@ -677,9 +768,11 @@ Examples~\ref{ex:two-classes}--\ref{ex:hypotheses} are not formalized.
 \subsection{What is new}
 
 The mathematics of Theorem~\ref{thm:main} is a short deduction from known results, and it was stated
-before \cite[Remark~3.5]{OpenAIPersistence}. What this paper adds is a single machine-checked theorem with
-only structural hypotheses, obtained by connecting two independently developed libraries, together with
-the bridge lemmas that make their definitions interchangeable.
+before \cite[Remark~3.5]{OpenAIPersistence}; Corollary~\ref{cor:stability} is part of the classical
+deficiency zero theorem. What this paper adds is a single machine-checked theorem with only structural
+hypotheses, obtained by connecting two independently developed libraries, together with the bridge
+lemmas that carry the hypotheses from one library to the other and the complex-balanced state back, and
+a machine-checked proof of stability under the same hypotheses.
 
 \subsection{Prior formalizations and how we searched}\label{sec:prior}
 
@@ -729,34 +822,33 @@ for all forward time and that they converge. The searches are not exhaustive.
 \begin{itemize}[leftmargin=1.5em]
 \item The deficiency zero theorem also says that a network that is not weakly reversible has no positive
   equilibrium and no positive periodic orbit for any rates. That half is not part of Theorem~\ref{thm:main}.
-\item Theorem~\ref{thm:main} does not state Lyapunov stability of $\bar x$ within its class, which is part
-  of the classical deficiency zero theorem.
 \item Only mass-action kinetics with constant rates is covered.
-\item As explained in Section~\ref{sec:intro}, the result inherits the status of the upstream persistence
-  proof, which has been machine checked but, to our knowledge, not refereed.
+\item As explained in Section~\ref{sec:intro}, Theorem~\ref{thm:main} and Corollary~\ref{cor:stability}
+  inherit the status of the upstream persistence proof, which has been machine checked but, to our
+  knowledge, not refereed.
 \end{itemize}
 
 % ===========================================================================
-\section*{Acknowledgements and use of AI}
+\section*{Acknowledgements}
 % ===========================================================================
 
-This work builds on the Lean developments of OpenAI \cite{OpenAIPersistence}, BitMiracle AI Lab
-\cite{BitMiracle26}, Sanay Shah and Calvin Guo \cite{ShahGuo26} and Mike Arpaia \cite{CRNTLean}, released
-under the Apache-2.0 and MIT licenses. Their authors describe substantial AI involvement in their own work:
-OpenAI's release was produced by an internal OpenAI model, BitMiracle's development by Claude Opus~5.5 and
-GPT~6 Astra in an agent harness, and the Shah--Guo Lean code by Claude Opus~5.5.
+This work builds on the Lean libraries \texttt{gac-complex-balanced} of Sanay Shah and Calvin Guo
+\cite{ShahGuo26}, \texttt{detailed-balance-gac} of BitMiracle AI Lab \cite{BitMiracle26} and the Lean
+code of OpenAI in \texttt{openai/math} \cite{OpenAIPersistence}, released under the Apache-2.0 license,
+and on \texttt{crnt-lean} of Mike Arpaia \cite{CRNTLean}, released under the MIT license.
 
-AI systems did most of the work reported here, and we report this plainly. Claude Opus~5.5 (Anthropic),
-working through Claude Code, surveyed the related work, proposed connecting the two libraries, wrote the
-Lean code of the bridge and the main theorem, and drafted this manuscript, including the prior-art
-searches of Section~\ref{sec:prior} and the examples.
 J.~Liu chose the problem, decided to connect the two existing Lean libraries rather than formalize the
-result anew, directed the AI-assisted workflow, and read the whole manuscript. Claude Opus~5.5 in Claude
-Code was the only AI system used in this work; no other AI tool or model was involved. P.~Huang checked
+result anew, directed the AI-assisted workflow, and read the whole manuscript. P.~Huang checked
 the definitions used in the statement of the main theorem (networks, rate constants, complex balance,
 compatibility classes and solutions; Definitions~\ref{def:network}--\ref{def:solution}) by hand against
 the classical definitions, read the whole manuscript, and suggested revisions.
-No AI system is an author of this paper. The authors take full responsibility for its content.
+
+Generative AI was used as follows. Claude Opus~5.5 (Anthropic), through Claude Code, surveyed the
+related work, wrote the Lean code of this project, including the bridge and the main theorem, and
+drafted the manuscript, including the prior-art searches and the examples; GPT-6.2 Astra (OpenAI),
+through Codex, reviewed a draft and suggested revisions. The authors made the checks described above,
+rely on Lean's kernel for the formal proofs, and are responsible for everything in this paper; no AI
+system is an author.
 
 % ===========================================================================
 \begin{thebibliography}{99}
@@ -864,7 +956,7 @@ D.~Siegel and D.~MacLean, \emph{Global stability of complex balanced mechanisms}
 
 \bibitem{ThisRepo}
 \texttt{deficiency-zero-gac}, \url{https://github.com/hllqkb/deficiency-zero-gac}, commit
-\texttt{d6de2f8}.
+\texttt{8921d6b}.
 
 \end{thebibliography}
 
