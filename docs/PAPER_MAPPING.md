@@ -1,7 +1,8 @@
 # Paper to Lean mapping
 
 For each numbered result of the paper (`paper/main.tex`), the Lean declarations that state or prove
-it, with the file and the line of the `theorem` / `lemma` / `def` keyword. Upstream line numbers are
+it, with the file and the line of the `theorem` / `lemma` / `def` keyword (for Corollaries 3.13
+and 3.18, which have no declaration of their own, the line or lines inside a proof). Upstream line numbers are
 at the commits pinned in `lean/lakefile.lean`:
 
 - crnt-lean `7386777488a41efd92e6abc2bccf889fb611660e` (paths relative to that repository's root);
@@ -80,6 +81,7 @@ paper. Numbering is that of the paper as of 2026-12-06.
 
 ## Not formalized
 
-Remark 2.4 (reduction of parallel and trivial reactions); the strategy paragraph after Theorem 3.16;
-the explicit formula for the equilibrium in Example 5.1; Examples 5.2-5.4; the discussions in
-Sections 5.2-5.4.
+Remark 2.4 (reduction of parallel and trivial reactions); the description of the equilibria and the
+explicit formula for the equilibrium in Example 5.1; Examples 5.2-5.4; the discussions in
+Sections 5.2-5.4. The barrier construction summarized after Theorem 3.16 is formalized upstream
+(`GAC/Persistence/`) and only summarized in the paper.
