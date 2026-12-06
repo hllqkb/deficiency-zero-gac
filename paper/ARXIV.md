@@ -35,10 +35,10 @@ Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems
 Jiangtao Liu (1), Pengtao Huang (2) ((1) Jiangxi Agricultural University, Nanchang, China, (2) Xiamen University, Xiamen, China)
 ```
 
-**Abstract**（1694 字符，上限 1920；约 251 词、6 句；纯 ASCII。12-06 晚照 BitMiracle 重写：结论加形式化、出处、亏量零怎么用、Horn-Jackson 怎么收敛、接桥（complex balance 只写 crnt-lean 到 Shah-Guo 一个方向）、新意只在接桥；不提 AI。以后 Lean 代码改动后 CI 失败，就删掉最后一句里 checked by the Lean kernel 的说法）
+**Abstract**（1789 字符，上限 1920；约 265 词、6 句；纯 ASCII。12-06 晚照 BitMiracle 重写：结论加形式化、出处、亏量零怎么用、Horn-Jackson 怎么收敛、接桥（complex balance 只写 crnt-lean 到 Shah-Guo 一个方向）、新意只在接桥；不提 AI。以后 Lean 代码改动后 CI 失败，就删掉最后一句里 checked by the Lean kernel 的说法）
 
 ```
-We give a proof that, for every weakly reversible mass-action system of deficiency zero and every choice of positive rate constants, each positive stoichiometric compatibility class contains exactly one positive equilibrium, every positive trajectory exists for all forward time and converges to it, and this equilibrium is asymptotically stable relative to its class, together with a Lean 4 formalization of these statements. The ingredients are classical: the deficiency zero theorem of Horn, Jackson and Feinberg gives a complex-balanced equilibrium, and the global attractor theorem for complex-balanced systems, formalized by Shah and Guo on top of work of OpenAI and BitMiracle AI Lab, gives convergence. Deficiency zero enters through one linear-algebraic fact: it makes the row space of the stoichiometric matrix equal to that of the incidence matrix, so that a positive kernel vector of the weighted graph Laplacian, which weak reversibility provides, is realized by the monomials of a positive state. The Horn-Jackson function then decreases along trajectories, with derivative zero exactly at the positive equilibria, which are unique in each class, and a bounded-speed descent argument places every cluster point of a persistent trajectory among them. The formal proof connects two independent Lean libraries, crnt-lean and the Shah-Guo development, through a translation of networks that preserves weak reversibility, the stoichiometric subspace and the vector field and carries complex balance from the first library to the second. This connection, not the mathematics, is new; the resulting theorems are checked by the Lean kernel and depend only on Lean's three standard axioms.
+We give a proof that, for every weakly reversible mass-action system of deficiency zero and every choice of positive rate constants, each positive stoichiometric compatibility class contains exactly one positive equilibrium, from every positive initial state there is a solution defined for all forward time, every such solution converges to that equilibrium, and the equilibrium is asymptotically stable relative to its class, together with a Lean 4 formalization of these statements. The deficiency zero theorem of Horn, Jackson and Feinberg gives a complex-balanced equilibrium, and the global attractor theorem for complex-balanced systems, in the machine-checked form of Shah and Guo built on work of OpenAI and BitMiracle AI Lab, gives convergence. Deficiency zero enters through one linear-algebraic fact: it makes the row space of the stoichiometric matrix equal to that of the incidence matrix, so that a positive kernel vector of the weighted graph Laplacian, which weak reversibility provides, is realized, after rescaling on each linkage class, by the monomials of a positive state. The Horn-Jackson function then decreases along trajectories, with derivative zero exactly at the positive equilibria, which are unique in each class, and a bounded-speed descent argument places every cluster point of a persistent trajectory among them. The formal proof connects two independent Lean libraries, crnt-lean and the Shah-Guo development, through a translation of networks that preserves weak reversibility, the stoichiometric subspace and the vector field, and carries a positive complex-balanced state from the first to the second. This connection, not the mathematics, is new; the resulting theorems are checked by the Lean kernel and depend only on Lean's three standard axioms.
 ```
 
 摘要和正文摘要一致，改摘要时两边一起改。粘贴前用下面的命令核长度和 ASCII（只读文件，不编译）：
@@ -99,7 +99,7 @@ ACM 用 1998 版分类（arXiv 帮助页链的就是这版）：F.4.1 Mathematic
 **用 CI 产物，不在本机编译。** 每次 `paper/`、`lean/`、`LICENSE`、`NOTICE` 或 `paper.yml` 有推送，`paper.yml` 都会：
 
 1. 用 pdflatex（TeX Live 2025，arXiv 现在用的版本）编 `paper/main.tex`，有未定义的引用就失败；
-2. 打包 `arxiv-submission.tar.gz`：根目录只有 `main.tex`，`anc/` 里是 `lean/` 下所有 `.lean`、`.json`、`.md`、`lean-toolchain`，加 `LICENSE`、`NOTICE`、`README.md`、`SOURCE_MAP.md`；
+2. 打包 `arxiv-submission.tar.gz`：根目录只有 `main.tex`，`anc/` 里是 `lean/` 下所有 `.lean`、`.json`、`.md`、`lean-toolchain`，加 `LICENSE`、`NOTICE`、`README.md`、`SOURCE_MAP.md`、`PAPER_MAPPING.md`（12-06 加：论文第 4.3 节引用它，逐条写每个声明的文件和行号）；
 3. 把 PDF 传成 artifact `paper-pdf`，把包传成 artifact `arxiv-source`，包内文件清单写在 job summary。
 
 下载：Actions → 选最新一次 Paper run → 页面底部 Artifacts → `arxiv-source`（GitHub 下下来是外面套了一层 zip，解开得到 `arxiv-submission.tar.gz`，上传这个 tar.gz）。
@@ -116,7 +116,7 @@ arXiv 对附件的规定（都核过）：
 手动打包的等价命令（只是打包，不编译；在仓库根目录跑）：
 
 ```bash
-rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ && git ls-files lean | grep -E '\.lean$|\.json$|\.md$|lean-toolchain$' | while read -r f; do mkdir -p "/tmp/arxiv/anc/$(dirname "$f")"; cp "$f" "/tmp/arxiv/anc/$f"; done && cp LICENSE NOTICE README.md docs/SOURCE_MAP.md /tmp/arxiv/anc/ && tar -C /tmp/arxiv -czf arxiv-submission.tar.gz main.tex anc
+rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ && git ls-files lean | grep -E '\.lean$|\.json$|\.md$|lean-toolchain$' | while read -r f; do mkdir -p "/tmp/arxiv/anc/$(dirname "$f")"; cp "$f" "/tmp/arxiv/anc/$f"; done && cp LICENSE NOTICE README.md docs/SOURCE_MAP.md docs/PAPER_MAPPING.md /tmp/arxiv/anc/ && tar -C /tmp/arxiv -czf arxiv-submission.tar.gz main.tex anc
 ```
 
 来源：info.arxiv.org/help/ancillary_files.html，info.arxiv.org/help/00README.html，info.arxiv.org/help/submit/index.html
@@ -159,7 +159,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 5. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 6. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库 12-06 已公开，这条已满足。
 7. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 8921d6b 的 run 47625153174；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。
-8. **对 crnt-lean 的描述可能有争议。** 第 5.3 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。这是读源码得出的，已在 7386777 上逐条核过、正文写了文件和行号；要不要再写信请作者确认见第 0 节第 11 条。
+8. **对 crnt-lean 的描述可能有争议。** 第 5.3 节说 crnt-lean 自带的全局吸引子定理是对整个 ℝ^d 上的全局流量化的，A ⇌ 2A 这类网络上是空话。12-06 codex 复审查出：crnt-lean 在同一提交里还有轨道层面的收敛定理 `complexBalanced_trajectory_converges`（GlobalAttractorTheorem.lean:1725）、类内唯一（:1767）、局部指数稳定（ComplexBalanceLinearStability.lean:1147），以及单连接类、强 endotactic、无临界 siphon 这几类下的存在加收敛。旧稿漏了这些、例 5.3「把主定理和 crnt-lean 区分开」的说法不成立，已改成照实写：crnt-lean 组合起来已给出主定理的 (a)(b)(d)，我们没找到对所有弱可逆亏量零网络给出 (c) 解存在的定理；主定理多出来的是 (c) 和「只有结构假设的单条陈述」。这两条定理不在 crnt-lean 的公理审计文件里，正文写了没核它们的公理。
 9. **许可证一旦选定不能改。**
 
 来源：info.arxiv.org/help/policies/content-types.html，info.arxiv.org/help/moderation/index.html，info.arxiv.org/help/policies/format_requirements.html，blog.arxiv.org/2026/10/01/updated-rate-limit-policy/，info.arxiv.org/help/license/index.html

@@ -2,7 +2,7 @@
 # The paper is never compiled locally; this workflow is the only place it is built.
 #
 #   paper-pdf      paper/main.pdf
-#   arxiv-source   arxiv-submission.tar.gz = main.tex + anc/ (Lean sources, LICENSE, NOTICE)
+#   arxiv-source   arxiv-submission.tar.gz = main.tex + anc/ (Lean sources, LICENSE, NOTICE, docs)
 #
 # The job fails on undefined references or citations, and on a PDF that has the draft
 # banner switched off while \TODO markers remain. The remaining \TODO lines are listed in
@@ -80,6 +80,7 @@ jobs:
           done
           cp LICENSE NOTICE README.md "$out/anc/"
           if [ -f docs/SOURCE_MAP.md ]; then cp docs/SOURCE_MAP.md "$out/anc/"; fi
+          if [ -f docs/PAPER_MAPPING.md ]; then cp docs/PAPER_MAPPING.md "$out/anc/"; fi
           tar -C "$out" -czf arxiv-submission.tar.gz main.tex anc
           {
             echo "### arXiv source package"
