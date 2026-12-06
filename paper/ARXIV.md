@@ -46,7 +46,7 @@ We give a Lean 4 proof that every weakly reversible mass-action system of defici
 tr -d '\n' < abstract.txt | wc -c; LC_ALL=C grep -n '[^ -~]' abstract.txt || echo ascii-ok
 ```
 
-**Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文致谢里）
+**Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文末尾那段小字里）
 
 ```
 NN pages, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
@@ -154,7 +154,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 1. **第一次投稿必须有背书人。** 找不到背书人就投不了。见第 5 节。
 2. **内容类型页把「本科生或高中生研究」（Undergraduate or high school research）和「很短的文章」（Very short work）列在「通常不收」里。** 同页还写：本科或硕士阶段的研究者投稿前应先咨询导师。本文数学部分是经典推论；12-06 主类改成 cs.LO、加了稳定性推论，把文章定位成形式化工作，「很短的文章」这条的风险比挂 math.DS 低，但本科生那条还在。被拒的话会被退回或转类，不影响以后投稿。
 3. **cs.LO 的审核人可能认为本文偏数学，转到 math.DS。** 同方向的 BitMiracle、Ripple 都挂在 cs.LO 没被转，但不保证。转类不算拒稿；转到 math 后背书要不要重新找，以 arXiv 通知为准。
-4. **AI 使用。** arXiv 要求在文中说明用了生成式 AI。12-06 起本文只在致谢里用两句中性的话写：Claude 写了 Lean 代码、起草了稿件，作者核了什么、对全文负责；标题、摘要、引言、Comments 都不提。这段不能删。12-06 用户定不提 Codex 审稿，所以致谢也不写「只用了 Claude」或「没用别的 AI」，以后改稿别把这句加回去。AI 不能署名；每个署名作者对全部内容负责，包括 AI 写错的。2026-05 TechCrunch 报道 arXiv 会对「让 AI 做全部工作」的作者禁投一年，但 arXiv 官方的 moderation、code of conduct 页面上没找到原文，以官方页面为准。
+4. **AI 使用。** arXiv 要求在文中说明用了生成式 AI。12-06 用户要求删掉致谢一节（原话「这个又是什么鬼，删了」），致谢整节已删，只在正文末尾、参考文献前留两句小字：Lean 代码和初稿是用 Claude 写的，作者核了定义和陈述、证明靠 Lean 内核、对全部内容负责。这两句是 arXiv 规定必须有的，不能再删。上游库的出处都在正文和参考文献里。
 5. **每人每月最多投 2 篇、同时最多 3 篇在处理中**（2026-10-01 起，arXiv 博客）。
 6. **代码链接必须指向公开仓库**（格式要求页原文："Links to code or data sets must resolve to a publicly available repository"）。仓库 12-06 已公开，这条已满足。
 7. **Lean 校验以 main 上的 CI 为准。** 现在的依据是 8921d6b 的 run 47625153174；以后 Lean 代码有改动，要重新看 main 上最新的 run，失败就撤回正文和摘要里「校验通过」的说法。没有跑独立的内核重放（leanchecker），正文照实写了。

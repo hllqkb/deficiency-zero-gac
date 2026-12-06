@@ -8,7 +8,7 @@
 %  - Every \TODO must be gone. CI prints the remaining count in the job summary.
 %  - Set \draftbannerfalse only after the Lean CI run on main passes with the main
 %    theorem and the stability corollary in lean/Audit.lean, the run link is filled in
-%    Section 4, and P. Huang has finished the review described in the Acknowledgements.
+%    Section 4, and P. Huang has finished the review described in Section 4.5.
 %  - Every author must read every sentence. arXiv holds each author responsible for
 %    all content, however it was produced.
 
@@ -828,26 +828,9 @@ for all forward time and that they converge. The searches are not exhaustive.
   knowledge, not refereed.
 \end{itemize}
 
-% ===========================================================================
-\section*{Acknowledgements}
-% ===========================================================================
-
-This work builds on the Lean libraries \texttt{gac-complex-balanced} of Sanay Shah and Calvin Guo
-\cite{ShahGuo26}, \texttt{detailed-balance-gac} of BitMiracle AI Lab \cite{BitMiracle26} and the Lean
-code of OpenAI in \texttt{openai/math} \cite{OpenAIPersistence}, released under the Apache-2.0 license,
-and on \texttt{crnt-lean} of Mike Arpaia \cite{CRNTLean}, released under the MIT license.
-
-J.~Liu chose the problem, decided to connect the two existing Lean libraries rather than formalize the
-result anew, directed the AI-assisted workflow, and read the whole manuscript. P.~Huang checked
-the definitions used in the statement of the main theorem (networks, rate constants, complex balance,
-compatibility classes and solutions; Definitions~\ref{def:network}--\ref{def:solution}) by hand against
-the classical definitions, read the whole manuscript, and suggested revisions.
-
-Generative AI was used as follows. Claude Opus~5.5 (Anthropic), through Claude Code, surveyed the
-related work, wrote the Lean code of this project, including the bridge and the main theorem, and
-drafted the manuscript, including the prior-art searches and the examples. The authors made the checks
-described above, rely on Lean's kernel for the formal proofs, and are responsible for everything in this
-paper; no AI system is an author.
+{\small The Lean code and a first draft of this paper were written with Claude (Anthropic). The authors
+checked the definitions and statements, rely on Lean's kernel for the formal proofs, and take full
+responsibility for the content.\par}
 
 % ===========================================================================
 \begin{thebibliography}{99}
