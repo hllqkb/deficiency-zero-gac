@@ -7,7 +7,8 @@ choice of positive rate constants, has exactly one positive equilibrium in each 
 stoichiometric compatibility class, and that every positive trajectory exists for all time and
 converges to it.
 
-**Status.** The main theorem `DZGAC.deficiency_zero_global_stability` and the example
+**Status.** The main theorem `DZGAC.deficiency_zero_global_stability`, the stability corollary
+`DZGAC.deficiency_zero_asymptotically_stable_in_class` and the example
 `DZGAC.Examples.cycle_global_stability` are proved. CI builds them from a clean checkout, fails on
 any `sorry`, and checks that every declaration in [`lean/Audit.lean`](lean/Audit.lean) depends
 only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The badge above shows the result
@@ -60,7 +61,18 @@ Two definitions come from the two sides and are connected in
   and leave the deficiency unchanged.
 
 The bridge also shows that the two mass-action vector fields coincide
-(`DZGAC.massActionVectorField_toCRNT`).
+(`DZGAC.massActionVectorField_toCRNT`). For complex balance it goes one way only: a crnt-lean
+complex-balanced state of `toCRNT N` is a Shah–Guo complex-balanced state of `N`
+(`DZGAC.isComplexBalanced_of_toCRNT`), which is the direction the proof needs.
+
+## Stability
+
+[`lean/DZGAC/StabilityDZ.lean`](lean/DZGAC/StabilityDZ.lean) proves, under the same hypotheses,
+that every positive equilibrium is Lyapunov stable within its compatibility class and attracts
+every positive solution in that class, i.e. it is asymptotically stable relative to its class
+(`DZGAC.deficiency_zero_asymptotically_stable_in_class`). The complex-balanced version of this
+statement, and Lyapunov stability without the class restriction, are proved in
+[`lean/DZGAC/Stability.lean`](lean/DZGAC/Stability.lean).
 
 ## Example
 
@@ -79,6 +91,7 @@ deficiency `3 - 1 - 2 = 0` by a nonsingular `2 × 2` stoichiometric minor
 | `lean/DZGAC/Main.lean` | `DZGAC.deficiency_zero_global_stability` |
 | `lean/DZGAC/Examples.lean` | the cycle with arbitrary rates |
 | `lean/DZGAC/Stability.lean` | Lyapunov stability and class-relative asymptotic stability of complex-balanced equilibria |
+| `lean/DZGAC/StabilityDZ.lean` | `DZGAC.deficiency_zero_asymptotically_stable_in_class` |
 | `lean/DZGAC/Imports.lean` | joint import check of the two dependencies |
 | `lean/Audit.lean` | `#print axioms` lines checked by CI |
 
