@@ -18,6 +18,7 @@ referred to):
 | `lean/DZGAC/Main.lean` | `DZGAC.deficiency_zero_global_stability` |
 | `lean/DZGAC/Examples.lean` | the cycle `A → B → C → A` with arbitrary positive rates |
 | `lean/DZGAC/Stability.lean` | Lyapunov stability and class-relative asymptotic stability of complex-balanced equilibria; follows three upstream proofs closely, each named in its docstring |
+| `lean/DZGAC/StabilityDZ.lean` | `DZGAC.deficiency_zero_asymptotically_stable_in_class`: class-relative asymptotic stability under weak reversibility and deficiency zero |
 | `lean/Audit.lean` | axiom audit list read by CI |
 
 Upstream declarations used without copying (imported through Lake):

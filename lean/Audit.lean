@@ -14,3 +14,4 @@ declaration that the paper calls verified. -/
 #print axioms GAC.IsComplexBalanced.lyapunov_stable
 #print axioms GAC.IsComplexBalanced.lyapunov_stable_in_class
 #print axioms GAC.IsComplexBalanced.asymptotically_stable_in_class
+#print axioms DZGAC.deficiency_zero_asymptotically_stable_in_class
