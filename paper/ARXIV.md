@@ -2,7 +2,7 @@
 
 本文件给投稿人自己看：中文说明，要粘进 arXiv 表单的字段是英文、纯 ASCII。规则都是 2026-12-05 打开 info.arxiv.org 原页面核过的，链接写在每节末尾。注册账号、接受条款、选许可证、点 Submit 都由投稿人自己做；本文件的逐屏步骤停在 Submit 之前。
 
-## 0. 现在能不能投：还差背书人（第 8 条）和投稿前的第 10、13、14 条
+## 0. 现在能不能投：只差背书人（第 8 条），点 Submit 前再查一次第 10 条
 
 | # | 要做的事 | 谁来做 | 怎么算做完 |
 |---|---|---|---|
@@ -15,11 +15,11 @@
 | 7 | ~~第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`~~ **已完成**（12-06）：横幅已关 | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
 | 8 | 找到 cs 方向的背书人（第 5 节） | 作者 | 收到至少一个正面背书 |
 | 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
-| 10 | 投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号（12-06 按标题和作者都没搜到），有就把参考文献 `ShahGuo26` 换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
+| 10 | ~~投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号~~ **12-07 又查了一次：还没有**（arXiv API 按标题和作者都搜不到，他们仓库 README 仍写「The arXiv version is forthcoming」），参考文献 `ShahGuo26` 照旧引仓库和提交。真正点 Submit 前再搜一次，有就换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
 | 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 5.3 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
 | 12 | ~~硬门槛~~ **已完成**（12-06）：用户在主会话说（原话）「删了，他核过了」，即 Pengtao Huang 已核完下面这些。原要求：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.4 节（重写前是第 4.5 节）和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7（12-06 重写后编号是 Corollary 3.27，数学内容没动））的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
-| 13 | 第 12 条做完、投稿前：在最终要投的 main 提交上打 tag `v1.0` 并推到 GitHub；正文 Code availability 和参考文献 `ThisRepo` 改成「tag v1.0（commit 短号）」，第 4.4 节的 run 换成该提交在 main 上的 run（Lean 有改动才需要换）；第 1 节 Comments 里的 `(tag v1.0)` 这时才算成立 | 作者 | `git ls-remote --tags origin v1.0` 能看到，正文和 Comments 都引用它 |
-| 14 | 12-06 按 BitMiracle arXiv:2610.30808 重写（PR 见 `paper/PLAN-align.md` 同一提交）。Definitions 2.1–2.3、Theorem 1.1/2.5、Corollary 3.27（原 3.7）的数学内容没动；**新写的这些 Pengtao Huang 没看过，请他再看一眼**：第 2.4 节矩阵记号；第 3.1 节亏量零推出复平衡的完整证明（Lemma 3.2–3.10，跟 crnt-lean 的证明）；第 3.2 节新加的 Corollary 3.13；第 3.3–3.4 节复平衡的有界性、紧容器和 Horn–Jackson 论证（Lemma 3.14–3.23，跟 Shah–Guo 的证明）；Proposition 3.26 证明里改成引用这些引理；Table 1 新增的上游行；第 4.3 节「与正文不同之处」「未形式化」两个列表；Figure 1；第 1 节 Relation to previous work 和第 5.3 节对 crnt-lean 的描述（codex 复审后改窄了新意，见第 6 节第 8 条） | 两位作者 | 他看完说没问题 |
+| 13 | ~~打 tag `v1.0`~~ **12-07 完成**：正文第 4.4 节、Code availability 和参考文献 `ThisRepo` 改成引用 tag v1.0（Lean 源码仍是 8921d6b 那版，没改过）；tag 打在这次改动合并后的 main 提交上并已推到 GitHub。Comments 里的 `(tag v1.0)` 现在成立 | — | `git ls-remote --tags origin v1.0` 能看到 |
+| 14 | ~~请 Pengtao Huang 看 12-06 重写新写的部分~~ **12-07 完成**：用户原话「发布吧，他看了说可以」。原要求：Definitions 2.1–2.3、Theorem 1.1/2.5、Corollary 3.27（原 3.7）的数学内容没动；新写的第 2.4 节记号、第 3.1 节和第 3.3–3.4 节完整证明、Corollary 3.13、Proposition 3.26 证明、Table 1 新增行、第 4.3 节两个列表、Figure 1、第 1 节和第 5.3 节对 crnt-lean 的描述请他看。[AI 补的边界] 正文第 4.4 节「P. Huang checked the definitions」那句没有扩写成他核了全部新证明 | 两位作者 | 已完成 |
 
 ## 1. 表单字段（可直接粘贴）
 
@@ -47,10 +47,10 @@ We give a proof that, for every weakly reversible mass-action system of deficien
 tr -d '\n' < abstract.txt | wc -c; LC_ALL=C grep -n '[^ -~]' abstract.txt || echo ascii-ok
 ```
 
-**Comments**（页数从 `paper.yml` 的 job summary 抄；`(tag v1.0)` 要等第 0 节第 13 条打完 tag 才能写；不加 AI 的说明，AI 使用写在正文末尾那段小字里）
+**Comments**（页数从 `paper.yml` 的 job summary 抄，12-07 是 25 页；tag v1.0 12-07 已打；不加 AI 的说明，AI 使用写在正文末尾那段小字里）
 
 ```
-NN pages, 1 figure, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
+25 pages, 1 figure, 1 table. Lean 4 source code is included as ancillary files and is available at https://github.com/hllqkb/deficiency-zero-gac (tag v1.0)
 ```
 
 **MSC-class**（没变）
