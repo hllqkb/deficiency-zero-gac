@@ -141,7 +141,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 
 **只有点提交的那个账号需要背书（12-07 核 info.arxiv.org/help/endorsement.html）。** 原话："arXiv requires that users be endorsed before submitting their first paper to arXiv or a new category"，背书挂在账号上，不挂在论文上；合作者不需要各自有背书，作者列表照常填两人、顺序不变。所以最省事的路是让已经能在计算机类投稿的合作者来提交。自动背书只有一条路：学校邮箱，加上认领过一篇合作者投的论文；刘江涛在 arXiv 上还没有论文，这条走不通。
 
-**BitMiracle 那篇怎么过的（12-07 查 arXiv 摘要页和 API）。** 摘要页 Submission history 写的提交人是 Haoran Lv。arXiv 上同名作者另有 16 篇：15 篇计算机类（cs.RO、cs.CV、cs.AI、cs.CL 等，最早 2025-07），1 篇 physics.optics（2023）。如果是同一个人，他的账号早就在计算机类有背书，投 cs.LO 不用另找人。背书人是谁 arXiv 不公开，是不是同一个人也查不到。
+**BitMiracle 那篇怎么过的（12-07 逐篇查 arXiv 摘要页的 Submission history）。** 提交人账号名是 Haoran Lv。arXiv 上署名有 Haoran Lv 的论文共 17 篇，除这篇外 16 篇的提交人都是别的合作者；核了其中 6 篇的作者单位，分别是广东工业大学（2 篇，同一学号）、同济、哈工大、东北大学、Amazon，至少 5 个不同的人。所以这个账号投 BitMiracle 之前没在 arXiv 提交过论文，第一次投同样要过背书：要么有人给它背书，要么走「学校邮箱加认领一篇合作者投的论文」的自动背书。走的哪条、背书人是谁，arXiv 不公开，查不到；「Which authors of this paper are endorsers?」页面要登录才能看。（12-07 早些时候写过「同名作者早有 cs 背书、所以不用另找」，查实不成立，已改。）
 
 找人的顺序（草稿在 wiki `archive/files/2026-12-06-paper-arxiv-drafts.md`）：
 
