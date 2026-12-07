@@ -20,6 +20,7 @@
 | 12 | ~~硬门槛~~ **已完成**（12-06）：用户在主会话说（原话）「删了，他核过了」，即 Pengtao Huang 已核完下面这些。原要求：确认 Pengtao Huang 已经实际核完第 2 节的定义（Definitions 2.1–2.3）和 `lean/DZGAC/Main.lean` 里主定理的陈述，并读完全文。论文第 4.4 节（重写前是第 4.5 节）和致谢里「P. Huang 人工核对了定义、读了全文」是按他会核写的，他没核完这两句就不成立。他也要核稳定性推论（Corollary 3.7（12-06 重写后编号是 Corollary 3.27，数学内容没动））的陈述，对照 `lean/DZGAC/StabilityDZ.lean` 里 `DZGAC.deficiency_zero_asymptotically_stable_in_class`：是类内 Lyapunov 稳定加类内收敛，范数是 Lean 的最大范数 | 两位作者 | 他本人确认核完 |
 | 13 | ~~打 tag `v1.0`~~ **12-07 完成**：正文第 4.4 节、Code availability 和参考文献 `ThisRepo` 改成引用 tag v1.0（Lean 源码仍是 8921d6b 那版，没改过）；tag 打在这次改动合并后的 main 提交上并已推到 GitHub。Comments 里的 `(tag v1.0)` 现在成立 | — | `git ls-remote --tags origin v1.0` 能看到 |
 | 14 | ~~请 Pengtao Huang 看 12-06 重写新写的部分~~ **12-07 完成**：用户原话「发布吧，他看了说可以」。原要求：Definitions 2.1–2.3、Theorem 1.1/2.5、Corollary 3.27（原 3.7）的数学内容没动；新写的第 2.4 节记号、第 3.1 节和第 3.3–3.4 节完整证明、Corollary 3.13、Proposition 3.26 证明、Table 1 新增行、第 4.3 节两个列表、Figure 1、第 1 节和第 5.3 节对 crnt-lean 的描述请他看。[AI 补的边界] 正文第 4.4 节「P. Huang checked the definitions」那句没有扩写成他核了全部新证明 | 两位作者 | 已完成 |
+| 15 | **12-07 完成**：Pengtao Huang 的审核对照表（12-07）提的三处小改：第 1 节「Many special cases were proved」补引 Wiuf arXiv:2609.24553（`Wiuf26`）；「Status of the upstream results」加一句 OpenAI 10-05 的 *Uniform permanence in weakly reversible mass-action systems*（`OpenAIPermanence`，结论更强，本文不用）；字母 M 三处分开（Lemma 3.4 证明的 Cesàro 下标改 $q$，Theorem 3.16 后说明的平台值改 $F_0$，Corollary 3.18 证明的界改 $B_0$），第 2.4 节泛指矩阵的 $M$ 没动。只改正文，Lean 没动，所以 tag v1.0 不挪不加：正文说的「Lean 源码是 8921d6b 那版」照旧成立 | — | 这次 PR 的 Paper CI 通过、0 处 TODO |
 
 ## 1. 表单字段（可直接粘贴）
 
