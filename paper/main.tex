@@ -166,7 +166,7 @@ to its class. The proof uses the Horn--Jackson entropy function, which decreases
 Whether such an equilibrium attracts \emph{every} positive trajectory in its class is a different
 question. For complex-balanced systems it is Horn's Global Attractor Conjecture \cite{Horn74,CDSS09}.
 The entropy function does not by itself exclude trajectories that approach the boundary of the
-positive orthant \cite{SM00}. Many special cases were proved \cite{Anderson11,GMS14,Pantea12,CNP13},
+positive orthant \cite{SM00}. Many special cases were proved \cite{Anderson11,GMS14,Pantea12,CNP13,Wiuf26},
 and Craciun proposed a proof of the general case \cite{Craciun15}. Three Lean developments released in
 2026 give a machine-checked route to the conjecture: OpenAI proved boundedness and persistence of
 weakly reversible mass-action systems \cite{OpenAIPersistence}, BitMiracle AI Lab derived global
@@ -244,8 +244,9 @@ upstream formalization of boundedness and persistence \cite{OpenAIPersistence}. 
 upstream theorem settles the boundedness and persistence conjectures for weakly reversible mass-action
 systems. As far as we know it has not appeared in a refereed venue; Shah and Guo likewise report that
 they checked its statement but did not review its proof beyond the kernel check
-\cite[Section~5]{ShahGuo26}. We have checked that the upstream statements we use say what we need, and
-we rely on the kernel for their proofs.
+\cite[Section~5]{ShahGuo26}. OpenAI has since released a preprint proving the stronger permanence
+conjecture for the same systems \cite{OpenAIPermanence}; we do not use it. We have checked that the
+upstream statements we use say what we need, and we rely on the kernel for their proofs.
 
 \paragraph{Proof strategy and organization.}
 Section~\ref{sec:statement} fixes definitions and notation and states the main theorem precisely.
@@ -534,16 +535,16 @@ and column sums $\sum_{i \in I} P_{ij} = 1$ for every $j$.
 (a) Let $\Delta = \{x \in \R^I : x_i \ge 0 \text{ for all } i,\ \sum_i x_i = 1\}$, a compact convex set.
 $P$ maps $\Delta$ into itself: $(Px)_i = \sum_j P_{ij} x_j \ge 0$ and
 $\sum_i (Px)_i = \sum_j (\sum_i P_{ij}) x_j = \sum_j x_j = 1$. Put $u^{(0)} = (1/m, \dots, 1/m) \in \Delta$,
-$u^{(k+1)} = P u^{(k)}$ and $w^{(M)} = (M+1)^{-1} \sum_{k=0}^{M} u^{(k)}$. Then every $u^{(k)}$ lies in
-$\Delta$, so does every $w^{(M)}$ by convexity, and the sum telescopes:
-$P w^{(M)} - w^{(M)} = (M+1)^{-1} (u^{(M+1)} - u^{(0)})$. Entries of points of $\Delta$ lie in $[0,1]$, so
-every entry of $P w^{(M)} - w^{(M)}$ has absolute value at most $(M+1)^{-1}$. By compactness a subsequence
-$w^{(M_j)}$ converges to some $b \in \Delta$, and since $P$ is continuous,
-$Pb - b = \lim_j (P w^{(M_j)} - w^{(M_j)}) = 0$, and $b_i \ge 0$ because $b \in \Delta$. Now let $T$ be
+$u^{(k+1)} = P u^{(k)}$ and $w^{(q)} = (q+1)^{-1} \sum_{k=0}^{q} u^{(k)}$. Then every $u^{(k)}$ lies in
+$\Delta$, so does every $w^{(q)}$ by convexity, and the sum telescopes:
+$P w^{(q)} - w^{(q)} = (q+1)^{-1} (u^{(q+1)} - u^{(0)})$. Entries of points of $\Delta$ lie in $[0,1]$, so
+every entry of $P w^{(q)} - w^{(q)}$ has absolute value at most $(q+1)^{-1}$. By compactness a subsequence
+$w^{(q_j)}$ converges to some $b \in \Delta$, and since $P$ is continuous,
+$Pb - b = \lim_j (P w^{(q_j)} - w^{(q_j)}) = 0$, and $b_i \ge 0$ because $b \in \Delta$. Now let $T$ be
 as in the statement.
 Applying its property to $v = u^{(k)}$ gives $\sum_{i \in T} u^{(k+1)}_i = \sum_{i \in T} u^{(k)}_i$, so
 $\sum_{i \in T} u^{(k)}_i = \sum_{i \in T} u^{(0)}_i = |T|/m$ for all $k$. Averaging,
-$\sum_{i \in T} w^{(M)}_i = |T|/m$ for all $M$, and passing to the limit along $M_j$ gives
+$\sum_{i \in T} w^{(q)}_i = |T|/m$ for all $q$, and passing to the limit along $q_j$ gives
 $\sum_{i \in T} b_i = |T|/m$.
 
 (b) Induction on $k$. For $k = 0$ we have $i = j$. For $k \ge 1$ the induction hypothesis, applied to the
@@ -823,8 +824,8 @@ checked but, to our knowledge, not refereed. One $\varepsilon$ serves every glob
 from $x_0$; it depends on $N$, $\kappa$ and $x_0$.
 
 The proof traps trajectories with an affine barrier $F = \min_j \ell_j$, the minimum of finitely many
-affine functions $\ell_j(x) = \langle r_j, x\rangle + b_j$, one of which is constant with value $M$ and
-active at $x_0$. Then $F \le M$, and the plateau $P = \{F = M\}$ is a convex polyhedron containing
+affine functions $\ell_j(x) = \langle r_j, x\rangle + b_j$, one of which is constant with value $F_0$ and
+active at $x_0$. Then $F \le F_0$, and the plateau $P = \{F = F_0\}$ is a convex polyhedron containing
 $x_0$. Two properties are arranged on a box $[h, h^{-1}]^d$ with $h$ small. First,
 $\langle r_j, f_\kappa(z)\rangle \ge 0$ for every branch $j$ active at $z$, so $F$ does not decrease
 along trajectories in the box. Second, $x_0$ lies in the interior of the box and the constant branch is
@@ -874,8 +875,8 @@ $\varepsilon \in (0,1)$ together with (b). For $t \ge 0$, a global forward solut
 the box $[\varepsilon, \varepsilon^{-1}]^d$ by Theorem~\ref{thm:persistence}(b) and in $x_0 + S$ by
 Lemma~\ref{lem:class-invariance}, which is (c). The box is compact and $x_0 + S$ is closed, so $K$ is
 compact, and every coordinate of a point of $K$ is at least $\varepsilon > 0$; this is (a). The map
-$f_\kappa$ is polynomial, hence continuous, so $\|f_\kappa\|$ is bounded on $K$ by some $M$, and
-$B = |M| + 1$ gives (d).
+$f_\kappa$ is polynomial, hence continuous, so $\|f_\kappa\|$ is bounded on $K$ by some $B_0 \ge 0$, and
+$B = B_0 + 1$ gives (d).
 \end{proof}
 
 % ---------------------------------------------------------------------------
@@ -1694,6 +1695,10 @@ The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of 
 International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York, 2020, 367--381,
 doi:10.1145/3372885.3373824.
 
+\bibitem{OpenAIPermanence}
+OpenAI, \emph{Uniform permanence in weakly reversible mass-action systems}, preprint, 5 October 2026,
+in the \texttt{openai/math} repository, \url{https://github.com/openai/math}, accessed 7 December 2026.
+
 \bibitem{OpenAIPersistence}
 OpenAI, \emph{Boundedness and persistence of weakly reversible mass-action systems}, preprint,
 25 September 2026, in the \texttt{openai/math} repository, with Lean source at commit \texttt{1581d4c},
@@ -1723,6 +1728,10 @@ D.~Siegel and D.~MacLean, \emph{Global stability of complex balanced mechanisms}
 \bibitem{ThisRepo}
 \texttt{deficiency-zero-gac}, \url{https://github.com/hllqkb/deficiency-zero-gac}, tag \texttt{v1.0}
 (Lean sources as of commit \texttt{8921d6b}).
+
+\bibitem{Wiuf26}
+C.~Wiuf, \emph{A proof of the global attractor conjecture in a special case}, preprint, arXiv:2609.24553,
+2026.
 
 \end{thebibliography}
 
