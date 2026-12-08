@@ -13,7 +13,7 @@
 | 5 | ~~仓库改成公开~~ **已完成**（12-06）：`hllqkb/deficiency-zero-gac` 已公开，正文引用提交 8921d6b | 作者 | arXiv 格式要求：正文里的代码链接必须指向公开仓库 |
 | 6 | 每位作者通读全文（第 5.3 节对 crnt-lean 的描述（12-06 重写前是第 6.2 节）已在 7386777 的源码里逐条核过，文件和行号写进了正文） | 作者 | 作者对全部内容负责，不论内容怎么生成的 |
 | 7 | ~~第 12 条做完后，把 `\draftbannertrue` 改成 `\draftbannerfalse`~~ **已完成**（12-06）：横幅已关 | 作者 | CI 会拦：横幅关了但还有 TODO 就失败 |
-| 8 | 找到 cs 方向的背书人，或由已在计算机类有背书的合作者来提交（第 5 节；12-07 核过：只有点提交的账号需要背书） | 作者 | 收到至少一个正面背书，或改由合作者提交 |
+| 8 | 找到能背 cs.LO 的背书人（背书人页「Can endorse for」列表里要有 cs.LO，12-08 核实，见第 5 节），或由已能投 cs.LO 的合作者来提交（第 5 节；12-07 核过：只有点提交的账号需要背书） | 作者 | 收到至少一个正面背书，或改由合作者提交 |
 | 9 | Pengtao Huang 同意署名。两位作者的贡献已写进正文（12-06 用户定）；他核对和读全文是否真的做完，见第 12 条 | 两位作者 | arXiv：提交人要保证所有作者同意投稿 |
 | 10 | ~~投稿前再查一次 Shah–Guo 的论文有没有 arXiv 号~~ **12-07 又查了一次：还没有**（arXiv API 按标题和作者都搜不到，他们仓库 README 仍写「The arXiv version is forthcoming」），参考文献 `ShahGuo26` 照旧引仓库和提交。真正点 Submit 前再搜一次，有就换成 arXiv 号 | 作者 | arxiv.org 搜标题「A machine-checked proof of the Global Attractor Conjecture」 |
 | 11 | 可选：写信请 crnt-lean 作者 Mike Arpaia 确认第 5.3 节的说法（对外联系，由作者决定，正文不提） | 作者 | — |
@@ -127,8 +127,8 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 规则（info.arxiv.org/help/endorsement.html，12-06 核过）：
 
 - 第一次投稿、或第一次投一个新类别，要先被背书。2026-01-21 起所有学科都这样（arXiv 博客公告）。
-- 背书域：帮助页原话是大多数一级学科（例子写了 hep-th、cond-mat、q-bio）各是一个背书域，物理例外；没点名 cs，按这句推断 cs 是一个背书域，以投稿页面提示为准。
-- 背书人必须在同一背书域（cs）发过一定数量的论文，具体几篇帮助页没写；**只算 3 个月到 5 年前提交的**。背书人本人也要有该域的有效背书。
+- 背书域：帮助页原话是大多数一级学科（例子写了 hep-th、cond-mat、q-bio）各是一个背书域，物理例外；没点名 cs。~~按这句推断 cs 是一个背书域。~~ **12-08 更正：这个推断不成立。** 登录后看「Which authors of this paper are endorsers?」页面，每个背书人后面按子类列出能背哪些类别：Ripple 作者 Xiang Huang 写「Can endorse for cs.CC, cs.ET, cs.FL, cs.GT, cs.IT, math.IT, cs.LO, cs.DC」；只在 cs.CV、cs.LG 发论文的作者写「Can endorse for cs.CV, cs.LG」，没有 cs.LO。所以本文主类 cs.LO，背书人页的列表里必须有 cs.LO。
+- 背书人必须在相应类别发过一定数量的论文，具体几篇帮助页没写；**只算 3 个月到 5 年前提交的**，还要在 arXiv 上登记为这些论文的作者。是否够格以背书人页为准。
 - 背书不是审稿，但背书人应当认识你或看过要投的稿子，看稿子是否适合该类别。至少要一个正面背书。
 - 有学校邮箱且认领过自己的论文，才可能免背书；本科生第一次投稿基本要找人背书。
 
@@ -136,7 +136,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 
 1. 登录 arXiv，开始新投稿，选主类 cs.LO，走到要求背书那一步；
 2. 查邮箱里的背书请求邮件，里面有给背书人的链接和 6 位背书码；
-3. 找背书人：在 cs 类论文的摘要页底部点「Which authors of this paper are endorsers?」，看谁能给 cs.LO 背书；邮箱在摘要页 Submission history 下面或论文正文里；
+3. 找背书人：在 cs.LO 类论文的摘要页底部点「Which authors of this paper are endorsers?」，看谁的「Can endorse for」列表里有 cs.LO；邮箱在摘要页 Submission history 下面或论文正文里；
 4. 给合适的人发背书请求邮件，附稿子；不要群发，也不要反复催同一个人；
 5. 有导师或认识的老师、同学在 arXiv cs 类发过文章的，优先找他们（arXiv 原话建议研究生找导师）。
 
@@ -148,7 +148,7 @@ rm -rf /tmp/arxiv && mkdir -p /tmp/arxiv/anc && cp paper/main.tex /tmp/arxiv/ &&
 
 1. 先问 Pengtao Huang 本人有没有 arXiv 计算机类论文、账号是否已在计算机类有背书。有的话由他登录提交，就不用找背书人（他是共同一作，作者顺序照填）。
 2. Pengtao Huang 实验室的老师或同学里，近 5 年（且 3 个月以前）在 arXiv cs 类发过文章的人。
-3. 刘江涛工作单位里，近 5 年（且 3 个月以前）在 arXiv 计算机类（如 cs.CV、cs.GR）发过论文、又认识他的同事。按第 5 节开头的推断，计算机类是一个背书域，cs.CV 的作者也能给 cs.LO 背书，以投稿页面提示为准。
+3. ~~刘江涛工作单位里在 arXiv 计算机类（如 cs.CV、cs.GR）发过论文的同事。~~ **12-08 查过，走不通**：同事的论文都在 cs.CV、cs.GR 等类。实习生里核了 9 位，能背的 4 位列表里都没有 cs.LO。只有改主类才能用这条路，用户 12-08 定照旧投 cs.LO。
 4. Ripple arXiv:2607.13531（主类 cs.LO，2026-07 提交，已满 3 个月）的作者 H.-L. Chen、X. Huang：做化学反应网络计算的 Lean 形式化，和本文最近，本文引了。
 5. 其他在 cs.LO 发过 Lean 形式化文章的作者，按摘要页「Which authors of this paper are endorsers?」核资格后再找。
 6. **不能靠 BitMiracle arXiv:2610.30808**：它 2026-10-22 提交，到 12-06 不满 3 个月，按规则不算数。作者里只有同名的 Haoran Lv 另有 cs 文章，是不是同一人查不到；要找他，也得他另有满 3 个月的 cs 文章，并在摘要页核过资格。
