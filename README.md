@@ -1,6 +1,7 @@
 # deficiency-zero-gac
 
 [![Build and axiom check](https://github.com/hllqkb/deficiency-zero-gac/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/hllqkb/deficiency-zero-gac/actions/workflows/build.yml?query=branch%3Amain)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.13307-b31b1b.svg)](https://arxiv.org/abs/2612.13307)
 
 A Lean 4 proof that every weakly reversible mass-action system of deficiency zero, for every
 choice of positive rate constants, has exactly one positive equilibrium in each positive
@@ -15,9 +16,22 @@ only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The badge abo
 on `main`.
 
 **Paper.** *Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems*
-(J. Liu, P. Huang), source in [`paper/main.tex`](paper/main.tex). The `Paper` workflow builds the
-PDF and the arXiv source package as artifacts; Section 4 of the paper maps every numbered result to
-the Lean declarations here and in the two dependencies.
+(J. Liu, P. Huang), [arXiv:2612.13307](https://arxiv.org/abs/2612.13307) [cs.LO], source in
+[`paper/main.tex`](paper/main.tex). The arXiv version describes tag `v1.0`. The `Paper` workflow
+builds the PDF and the arXiv source package as artifacts; Section 4 of the paper maps every
+numbered result to the Lean declarations here and in the two dependencies.
+
+```bibtex
+@misc{LiuHuang2026,
+  title         = {Global Convergence of Weakly Reversible Deficiency Zero Mass Action Systems},
+  author        = {Liu, Jiangtao and Huang, Pengtao},
+  year          = {2026},
+  eprint        = {2612.13307},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LO},
+  url           = {https://arxiv.org/abs/2612.13307}
+}
+```
 
 The mathematics is classical: it is the deficiency-zero theorem (Horn, Jackson, Feinberg)
 combined with the global attractor theorem for complex-balanced systems. What this repository
